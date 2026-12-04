@@ -1,0 +1,35 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <!-- Dreamcast Pearl White Chassis -->
+    <path
+        android:fillColor="#EAECEF"
+        android:pathData="M8,14 L56,14 Q60,14 60,18 L60,48 Q60,52 56,52 L8,52 Q4,52 4,48 L4,18 Q4,14 8,14 Z" />
+    <!-- Chassis Shadow / Depth -->
+    <path
+        android:fillColor="#C5CBD3"
+        android:pathData="M4,46 L60,46 L60,48 Q60,52 56,52 L8,52 Q4,52 4,48 Z" />
+    <!-- Disc Lid Circle -->
+    <path
+        android:fillColor="#F7F8FA"
+        android:strokeColor="#AAB2BE"
+        android:strokeWidth="1.6"
+        android:pathData="M32,16 A14,14 0 1,0 32,44 A14,14 0 1,0 32,16 Z" />
+    <!-- Iconic Orange Swirl -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF6B1A"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M32,30 C34,30 35,28 33.5,26.5 C31.5,24.5 27.5,26 27,29.5 C26.5,33.5 30.5,37 35,36 C39.5,35 41.5,30 39.5,25.5 C37,20.5 29.5,19.5 25,23.5" />
+    <!-- Power LED Triangle -->
+    <path
+        android:fillColor="#FF6B1A"
+        android:pathData="M11,40 L15,40 L13,36 Z" />
+    <!-- 4 Controller Ports -->
+    <path
+        android:fillColor="#3A404B"
+        android:pathData="M16,47 L21,47 L21,51 L16,51 Z M24,47 L29,47 L29,51 L24,51 Z M35,47 L40,47 L40,51 L35,51 Z M43,47 L48,47 L48,51 L43,51 Z" />
+</vector>

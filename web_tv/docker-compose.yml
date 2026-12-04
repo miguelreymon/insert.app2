@@ -1,0 +1,34 @@
+services:
+  insertcoins-web:
+    build: .
+    container_name: insertcoins-web
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      - SUPABASE_URL=${SUPABASE_URL:-https://jncqbrijyptefsgljwjx.supabase.co}
+      - SUPABASE_KEY=${SUPABASE_KEY:-}
+      - ROM_CACHE_DIR=/tmp/insertcoins-rom-cache
+    ports:
+      - "3000:3000"
+    volumes:
+      - rom_cache:/tmp/insertcoins-rom-cache
+
+  # Opcional para producción con dominio propio y HTTPS automático (cambia :80 en Caddyfile por tu dominio)
+  caddy:
+    image: caddy:2-alpine
+    container_name: insertcoins-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - insertcoins-web
+
+volumes:
+  rom_cache:
+  caddy_data:
+  caddy_config:

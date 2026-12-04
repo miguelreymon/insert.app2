@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Insert Coins · Retro TV Portal</title>
+  <link rel="icon" type="image/webp" href="/assets/img/logo.webp">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="theme-light palette-3">
+  <div id="bgLayer" class="bg-layer">
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- ========== 1. INTRO (PIN + 12 UNIVERSOS) ========== -->
+  <section id="introScreen" class="screen intro-screen">
+    <div class="intro-shell">
+      <div class="intro-brand">
+        <img src="/assets/img/logo.webp" alt="Insert Coins" class="intro-logo">
+        <p class="intro-kicker">PORTAL RETRO MULTICONSOLE · SUPABASE CLOUD</p>
+      </div>
+
+      <div id="pinStep" class="intro-card">
+        <h2>INTRODUCE TU PIN DE JUGADOR</h2>
+        <p class="intro-sub">PINs demo: <strong>11111</strong> · <strong>22222</strong> · <strong>33333</strong> · <strong>12345</strong></p>
+
+        <div id="pinDots" class="pin-dots" aria-live="polite">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+        <p id="pinFeedback" class="pin-feedback"></p>
+
+        <div class="keypad" role="group" aria-label="Teclado numérico PIN">
+          <button class="key-btn" data-key="1">1</button>
+          <button class="key-btn" data-key="2">2</button>
+          <button class="key-btn" data-key="3">3</button>
+          <button class="key-btn" data-key="4">4</button>
+          <button class="key-btn" data-key="5">5</button>
+          <button class="key-btn" data-key="6">6</button>
+          <button class="key-btn" data-key="7">7</button>
+          <button class="key-btn" data-key="8">8</button>
+          <button class="key-btn" data-key="9">9</button>
+          <button class="key-btn key-act" data-key="clear">BORRAR</button>
+          <button class="key-btn" data-key="0">0</button>
+          <button class="key-btn key-act" data-key="back">⌫</button>
+        </div>
+
+        <div class="quick-pins">
+          <button class="chip-btn" data-quick-pin="11111">👾 PixelGamer (11111)</button>
+          <button class="chip-btn" data-quick-pin="22222">⚡ SpeedRunner (22222)</button>
+          <button class="chip-btn" data-quick-pin="33333">🕹️ ArcadeKing (33333)</button>
+          <button class="chip-btn" data-quick-pin="12345">🎮 Invitado (12345)</button>
+        </div>
+      </div>
+
+      <div id="universeStep" class="intro-card universe-card hidden">
+        <h2>ELIGE TU UNIVERSO</h2>
+        <p class="intro-sub">Personaliza la ambientación del dashboard</p>
+        <div id="universeGrid" class="universe-grid"></div>
+        <button id="backToPinBtn" class="ghost-btn">← Cambiar PIN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 2. APP PRINCIPAL (HOME / HUB CONSOLA / RETOS) ========== -->
+  <div id="mainShell" class="main-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="brandHomeBtn" class="brand-pill" title="Inicio">
+          <img src="/assets/img/logo.webp" alt="Insert Coins">
+          <span>INSERT COINS</span>
+        </button>
+        <button id="supabaseStatusBadge" class="status-badge connecting" title="Recargar catálogo de Supabase">
+          <span class="status-dot"></span>
+          <span id="supabaseStatusText">CONECTANDO SUPABASE…</span>
+        </button>
+      </div>
+
+      <div class="topbar-search">
+        <input id="searchInput" type="search" placeholder="Buscar juego en Supabase (título, consola o género)…" autocomplete="off">
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnNavHome" class="nav-pill active">🏠 Inicio</button>
+        <button id="btnNavChallenges" class="nav-pill">🏆 Retos</button>
+        <button id="btnOpenPads" class="nav-pill accent-pill">
+          <img src="/assets/img/mandos.svg" alt="" class="pill-ico">
+          <span>MANDOS</span>
+          <span id="padsCountBadge" class="mini-count hidden">0</span>
+        </button>
+        <button id="btnProfile" class="profile-pill" title="Perfil y ajustes">
+          <span id="topAvatar">👾</span>
+          <span id="topUsername">Jugador</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- VISTA HOME -->
+    <main id="homeView" class="view-container">
+      <!-- Hero Banner -->
+      <section id="heroCard" class="hero-card">
+        <div class="hero-content">
+          <div class="hero-badges">
+            <span id="heroUniverseBadge" class="hero-tag">UNIVERSO MARIO</span>
+            <span class="hero-tag subtle">CATÁLOGO EN TIEMPO REAL · SUPABASE</span>
+          </div>
+          <h1 id="heroTitle">Bienvenido a Insert Coins</h1>
+          <p id="heroDesc">Elige una consola clásica de 8 o 16 bits para jugar directamente en tu navegador con tu móvil como mando por QR.</p>
+          <div class="hero-buttons">
+            <button id="heroPlayBtn" class="primary-btn">▶ EXPLORAR JUEGOS JUGABLES</button>
+            <button id="heroPadsBtn" class="secondary-btn">📱 CONECTAR MANDOS QR</button>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img id="heroAvatarImg" src="/assets/i2/a_mario.webp" alt="Universo">
+        </div>
+      </section>
+
+      <!-- Carrusel de consolas -->
+      <section class="section-block">
+        <div class="section-head">
+          <h2>Consolas</h2>
+          <span class="section-hint">6 sistemas jugables en navegador · El resto conecta con Android TV APK</span>
+        </div>
+        <div id="consoleCarousel" class="console-carousel"></div>
+      </section>
+
+      <!-- Filtro de catálogo Supabase -->
+      <section id="catalogSection" class="section-block">
+        <div class="section-head catalog-head">
+          <div>
+            <h2 id="catalogTitle">Catálogo Supabase</h2>
+            <span id="catalogCount" class="section-hint">Cargando juegos…</span>
+          </div>
+          <div class="filter-pills">
+            <button class="filter-chip active" data-filter="playable">▶ Jugables en Web</button>
+            <button class="filter-chip" data-filter="all">Todos en Supabase</button>
+          </div>
+        </div>
+        <div id="gamesGrid" class="games-grid"></div>
+      </section>
+    </main>
+
+    <!-- VISTA HUB DE CONSOLA -->
+    <main id="consoleView" class="view-container hidden">
+      <div class="console-hub-header" id="consoleHubHeader">
+        <button id="consoleBackBtn" class="ghost-btn">← Volver al inicio</button>
+        <div class="console-hub-hero">
+          <div class="console-hub-meta">
+            <span id="hubBadge" class="hero-tag">CONSOLA</span>
+            <h1 id="hubTitle">Super Nintendo</h1>
+            <p id="hubTagline">Los 16 bits de Nintendo</p>
+            <div id="hubStats" class="hub-stats"></div>
+          </div>
+          <img id="hubCharImg" class="hub-char" src="" alt="" onerror="this.style.display='none'">
+        </div>
+      </div>
+
+      <section class="section-block">
+        <div class="section-head">
+          <h2 id="hubGamesHeading">Juegos disponibles en Supabase</h2>
+          <span id="hubGamesCount" class="section-hint"></span>
+        </div>
+        <div id="hubGamesGrid" class="games-grid"></div>
+      </section>
+    </main>
+
+    <!-- VISTA RETOS -->
+    <main id="challengesView" class="view-container hidden">
+      <div class="section-head">
+        <h2>🏆 Retos Globales</h2>
+        <button id="challengesBackBtn" class="ghost-btn">← Volver al inicio</button>
+      </div>
+      <div id="globalChallengesGrid" class="challenges-grid"></div>
+
+      <div class="section-head" style="margin-top:28px">
+        <h2>⚔️ Retos de Amigos</h2>
+      </div>
+      <div id="friendsChallengesGrid" class="challenges-grid"></div>
+    </main>
+  </div>
+
+  <!-- ========== MODAL CONECTAR MANDOS (QR + SUPABASE REALTIME) ========== -->
+  <div id="padsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Conectar mandos móviles">
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <div>
+          <h3>📱 Conectar Mandos Móviles</h3>
+          <p class="modal-sub">Escanea el QR con la cámara de tu móvil (funciona desde cualquier red Wi-Fi o 4G/5G gracias a Supabase Realtime).</p>
+        </div>
+        <button class="close-btn" data-close="padsModal" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="pads-body">
+        <div class="qr-box">
+          <div id="qrSvgWrap" class="qr-svg"></div>
+          <div class="room-code-pill">
+            <span>CÓDIGO DE SALA</span>
+            <strong id="roomCodeLabel">------</strong>
+          </div>
+          <button id="regenRoomBtn" class="ghost-btn small">↻ Nuevo código</button>
+        </div>
+
+        <div class="pads-info">
+          <div class="rt-status-box">
+            <span id="rtDot" class="status-dot"></span>
+            <span id="rtStatusLabel">Conectando a Supabase Realtime…</span>
+          </div>
+
+          <div class="pad-url-box">
+            <label>Enlace directo para abrir en el móvil:</label>
+            <div class="url-copy-row">
+              <input id="padUrlInput" type="text" readonly>
+              <button id="copyPadUrlBtn" class="secondary-btn small">Copiar</button>
+            </div>
+          </div>
+
+          <div class="connected-players">
+            <h4>Jugadores conectados (máx. 4)</h4>
+            <div id="playersList" class="players-slots"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL DETALLE / LANZAR JUEGO + EMULATORJS ========== -->
+  <div id="gameModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-game">
+      <div class="modal-head">
+        <div class="game-modal-title-wrap">
+          <span id="gmSystemBadge" class="hero-tag">SNES</span>
+          <h3 id="gmTitle">Título del juego</h3>
+        </div>
+        <button class="close-btn" data-close="gameModal" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div id="gmDetailBody" class="gm-detail-body">
+        <img id="gmCover" class="gm-cover" src="" alt="">
+        <div class="gm-meta">
+          <p id="gmSub" class="gm-sub"></p>
+          <p id="gmDesc" class="gm-desc"></p>
+          <div id="gmStatusMsg" class="gm-status hidden"></div>
+          <div class="gm-actions">
+            <button id="gmPlayBtn" class="primary-btn">▶ JUGAR EN NAVEGADOR</button>
+            <button id="gmPadsBtn" class="secondary-btn">📱 MANDO MÓVIL</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="gmPlayerBody" class="gm-player-body hidden">
+        <div class="player-toolbar">
+          <span id="playerRoomHint" class="player-hint">Sala: ------ · Teclado: Flechas + Z/X/A/S + Enter/Shift</span>
+          <div class="player-toolbar-btns">
+            <button id="playerPadsBtn" class="ghost-btn small">📱 QR Mandos</button>
+            <button id="playerStopBtn" class="danger-btn small">■ Salir del juego</button>
+          </div>
+        </div>
+        <div id="ejsStage" class="ejs-stage">
+          <iframe id="ejsFrame" title="Emulador" allow="autoplay; fullscreen; gamepad"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL CONSOLA AVANZADA (APP ANDROID TV) ========== -->
+  <div id="apkModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>📺 Consola exclusiva de App Android TV</h3>
+        <button class="close-btn" data-close="apkModal" aria-label="Cerrar">✕</button>
+      </div>
+      <p id="apkModalText" class="modal-text"></p>
+      <div class="apk-features">
+        <p>• Emulación nativa por hardware (PS1, N64, PSP, Dreamcast, Arcade).</p>
+        <p>• Mismo catálogo en tiempo real desde Supabase y mandos QR.</p>
+      </div>
+      <div class="modal-foot">
+        <button class="primary-btn" data-close="apkModal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== MODAL PERFIL Y TEMA ========== -->
+  <div id="profileModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>⚙️ Perfil y Apariencia</h3>
+        <button class="close-btn" data-close="profileModal" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="profile-summary">
+        <div id="pmAvatar" class="pm-avatar">👾</div>
+        <div>
+          <strong id="pmName">PixelGamer</strong>
+          <p id="pmMeta" class="modal-sub">PIN · Nivel</p>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <label>Tema visual</label>
+        <div class="row-gap">
+          <button id="toggleLightBtn" class="chip-btn">☀️ Claro</button>
+          <button id="toggleDarkBtn" class="chip-btn">🌙 Oscuro</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <label>Paleta de acento</label>
+        <div class="row-gap">
+          <button class="palette-dot" data-pal="0" style="background:linear-gradient(135deg,#1F8BFF,#FF3B30)" title="Azul / Rojo"></button>
+          <button class="palette-dot" data-pal="1" style="background:linear-gradient(135deg,#7AC943,#2E8A27)" title="Verde"></button>
+          <button class="palette-dot" data-pal="2" style="background:linear-gradient(135deg,#A855F7,#EC4899)" title="Púrpura / Rosa"></button>
+          <button class="palette-dot" data-pal="3" style="background:linear-gradient(135deg,#FFB300,#FF5722)" title="Ámbar / Naranja"></button>
+        </div>
+      </div>
+
+      <div class="modal-foot spread">
+        <button id="changePinBtn" class="ghost-btn">🔐 Cambiar PIN / Universo</button>
+        <button class="primary-btn" data-close="profileModal">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/qr.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

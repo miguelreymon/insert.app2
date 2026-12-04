@@ -1,0 +1,7 @@
+# En local / IP sin dominio escucha en :80.
+# Para activar HTTPS automático en tu VPS, sustituye `:80` por tu dominio, por ejemplo:
+# play.insertcoins.es {
+:80 {
+    encode gzip zstd
+    reverse_proxy insertcoins-web:3000
+}

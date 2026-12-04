@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>INSERTCOINS · Mando Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--red:#d4262b;--ink:#2a2a2e;color-scheme:dark}
+html,body{margin:0;height:100%;background:#0b0b10;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;font-family:Nunito,Arial,sans-serif;font-weight:800}
+#stage{position:fixed;inset:0;container-type:size;display:grid;place-items:center;touch-action:none;background:radial-gradient(70% 90% at 50% 40%,#1b1b24,#0b0b10);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+#pad{position:relative;container-type:size}
+#pad *{box-sizing:border-box}
+#pad>*{position:absolute}
+.z{display:grid;place-items:center}
+.led{display:inline-block;border-radius:50%;background:#3aaa35}
+.led.warn{background:#ffc800!important;box-shadow:0 0 8px #ffc800!important}
+.led.off{background:#e8321a!important;box-shadow:0 0 8px #e8321a!important}
+.sb{font:800 13px/1 Nunito,Arial,sans-serif;color:#2a2a2e;background:rgba(0,0,0,.1);border:1.5px solid rgba(0,0,0,.35);border-radius:99px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+.sb svg{width:20px;height:20px;flex:none}
+.sb .x{display:none}.sb[aria-pressed=false]{opacity:.6}.sb[aria-pressed=false] .x{display:block}.sb[aria-pressed=false] .w{display:none}
+.sb.menu[data-arm]{background:#ffc800;border-color:#000;color:#000;opacity:1}
+.sb.sk.man{border-color:#ffc800;background:rgba(255,200,0,.22)}
+.sb.cam.live{border-color:#06b6d4;color:#0891b2;background:rgba(6,182,212,.22)}
+.sb.cam.muted{opacity:.55}
+.sb.cam.err{border-color:#e8321a;color:#e8321a}
+.sb.prank{opacity:.65}
+.sb.prank.ready{opacity:1;border-color:#f59e0b;color:#92400e;background:rgba(255,200,0,.32)}
+.sb.prank.sent{border-color:#16a34a;background:rgba(34,197,94,.28)}
+#camvid{position:fixed;left:-9999px;top:-9999px;width:144px;height:144px;opacity:0;pointer-events:none}
+.sb:focus-visible{outline:3px solid #0a6cc4}
+
+/* === NES SKIN === */
+.skin-nes #pad{width:min(96cqw,211cqh);aspect-ratio:2.2/1}
+.skin-nes .shell{inset:0;border-radius:3.4cqw;background:linear-gradient(180deg,#dedcd7,#c5c3bd 55%,#b3b1aa);box-shadow:inset 0 .5cqw .3cqw rgba(255,255,255,.8),inset 0 -1cqw 1cqw rgba(0,0,0,.22),0 2cqw 4cqw rgba(0,0,0,.65)}
+.skin-nes .face{left:3cqw;top:3.2cqw;width:94cqw;height:34.5cqw;border-radius:1.6cqw;background:linear-gradient(180deg,#303036,#222226);box-shadow:inset 0 0 0 .3cqw #000,inset 0 .3cqw .8cqw rgba(255,255,255,.1)}
+.skin-nes .bar{left:34cqw;width:26cqw;height:3.2cqw;border-radius:.6cqw;background:linear-gradient(#aaa9a4,#8b8a85);box-shadow:inset 0 .2cqw 0 rgba(255,255,255,.4)}
+.skin-nes .logo{left:64cqw;top:6.4cqw;font:900 italic 3.4cqw/1 Nunito,Arial,sans-serif;letter-spacing:.2cqw;color:var(--red)}
+.skin-nes .lbl{top:17.2cqw;font:900 1.9cqw/1 'Arial Narrow',Nunito,Arial,sans-serif;letter-spacing:.14cqw;color:var(--red)}
+.skin-nes .plate{left:34cqw;top:21.5cqw;width:26cqw;height:11cqw;border-radius:1.2cqw;background:linear-gradient(#dcdad5,#bfbdb7);box-shadow:inset 0 .3cqw .6cqw rgba(0,0,0,.35),0 .2cqw 0 rgba(255,255,255,.12)}
+.skin-nes .pill{width:8.6cqw;height:3.4cqw;border-radius:1.7cqw;background:linear-gradient(#34343a,#15151a);box-shadow:0 .5cqw .3cqw rgba(0,0,0,.55),inset 0 .2cqw 0 rgba(255,255,255,.18);transition:transform .07s,box-shadow .07s}
+.skin-nes .pill.down{transform:translateY(.45cqw) scale(.96);box-shadow:0 .1cqw .1cqw rgba(0,0,0,.6)}
+.skin-nes .tray{left:4.5cqw;top:8.5cqw;width:25cqw;height:25cqw}
+.skin-nes .tray::before,.skin-nes .tray::after,.skin-nes .cross::before,.skin-nes .cross::after{content:"";position:absolute;border-radius:1.5cqw}
+.skin-nes .tray::before{left:0;top:7.5cqw;width:25cqw;height:10cqw}.skin-nes .tray::after{left:7.5cqw;top:0;width:10cqw;height:25cqw}
+.skin-nes .tray::before,.skin-nes .tray::after{background:#dedcd7;box-shadow:inset 0 0 .7cqw rgba(0,0,0,.5)}
+.skin-nes .dwrap{left:6.5cqw;top:10.5cqw;width:21cqw;height:21cqw;perspective:55cqw}
+.skin-nes .cross{position:absolute;inset:0;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .09s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(var(--sx,0) calc(.7cqw - var(--sd,0cqw)) .5cqw rgba(0,0,0,.65))}
+.skin-nes .cross::before{left:0;top:7cqw;width:21cqw;height:7cqw}.skin-nes .cross::after{left:7cqw;top:0;width:7cqw;height:21cqw}
+.skin-nes .cross::before,.skin-nes .cross::after{background:linear-gradient(#34343a,#16161a);box-shadow:inset 0 .25cqw 0 rgba(255,255,255,.16)}
+.skin-nes .dome{left:50%;top:50%;width:4.4cqw;height:4.4cqw;margin:-2.2cqw 0 0 -2.2cqw;border-radius:50%;background:radial-gradient(circle at 40% 35%,#3c3c42,#101013 70%);z-index:2;position:absolute}
+.skin-nes .ar{position:absolute;width:0;height:0;border:.9cqw solid transparent;z-index:2;transition:filter .07s}
+.skin-nes .ar.u{left:9.6cqw;top:.7cqw;border-bottom:1.4cqw solid #4a4a52;border-top:0}.skin-nes .ar.d{left:9.6cqw;bottom:.7cqw;border-top:1.4cqw solid #4a4a52;border-bottom:0}
+.skin-nes .ar.l{left:.7cqw;top:9.6cqw;border-right:1.4cqw solid #4a4a52;border-left:0}.skin-nes .ar.r{right:.7cqw;top:9.6cqw;border-left:1.4cqw solid #4a4a52;border-right:0}
+.skin-nes .ar.down{filter:brightness(2.2)}
+.skin-nes .bp{width:12cqw;height:12cqw;top:18cqw;border-radius:1.3cqw;background:linear-gradient(#dcdad5,#bdbbb5);box-shadow:inset 0 .3cqw .7cqw rgba(0,0,0,.4)}
+.skin-nes .rb{width:8.6cqw;height:8.6cqw;border-radius:50%;background:radial-gradient(circle at 36% 30%,#ff7a74 0,#e23a38 28%,#c01f24 62%,#8c1016);box-shadow:0 .9cqw .4cqw #6b0b10,0 1.2cqw 1cqw rgba(0,0,0,.5);transition:transform .08s,box-shadow .08s,filter .08s}
+.skin-nes .rb.down{transform:translateY(.8cqw) scale(.95);box-shadow:0 .1cqw .1cqw #6b0b10;filter:brightness(.88)}
+.skin-nes .ab{top:31.4cqw;font:900 2.7cqw/1 Nunito,Arial,sans-serif;color:var(--red)}
+.skin-nes .strip{left:6cqw;right:6cqw;top:38.4cqw;height:6.4cqw;display:flex;align-items:center;justify-content:space-between;color:var(--ink);font-size:1.7cqw;letter-spacing:.1cqw}
+.skin-nes .led{width:1.4cqw;height:1.4cqw;margin-right:.8cqw;vertical-align:-.1cqw;box-shadow:0 0 .9cqw #3aaa35}
+.skin-nes .sb{font:inherit;height:5cqw;padding:0 1.8cqw;margin-left:.6cqw}
+.skin-nes .sb.ic{width:5.4cqw;min-width:44px;padding:0}
+.skin-nes .sb svg{width:max(2.6cqw,20px);height:max(2.6cqw,20px)}
+
+/* === SNES & PS1 SHARED + SPECIFIC === */
+.skin-snes #pad{width:min(98cqw,205cqh);aspect-ratio:220/105;--u:.45455cqw}
+.skin-ps1 #pad{width:min(98cqw,205cqh);aspect-ratio:2.1/1;--u:.47619cqw}
+.skin-snes .shell,.skin-ps1 .shell{inset:0;width:100%;height:100%;overflow:visible}
+.skin-snes .bump,.skin-ps1 .bump{width:100%;height:100%;border-radius:calc(var(--u)*4) calc(var(--u)*4) calc(var(--u)*2) calc(var(--u)*2);background:linear-gradient(#bcbcc2,#85858b);box-shadow:0 calc(var(--u)*1) 0 #55555b,0 calc(var(--u)*2) calc(var(--u)*2) rgba(0,0,0,.45),inset 0 calc(var(--u)*.4) 0 rgba(255,255,255,.55);display:grid;place-items:center;font:900 calc(var(--u)*4.4)/1 Nunito,Arial,sans-serif;color:#2d2d33;transition:transform .07s,box-shadow .07s}
+.skin-snes .bump.down,.skin-ps1 .bump.down{transform:translateY(calc(var(--u)*.9));box-shadow:0 calc(var(--u)*.1) 0 #55555b;filter:brightness(.85)}
+.skin-snes .logo,.skin-ps1 .logo{font:900 italic calc(var(--u)*6.2)/1 Nunito,Arial,sans-serif;letter-spacing:calc(var(--u)*.3);color:var(--red);text-align:center;white-space:nowrap}
+.skin-snes .st,.skin-ps1 .st{display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*3.4);color:#c9c9d4;letter-spacing:calc(var(--u)*.2);white-space:nowrap}
+.skin-snes .led,.skin-ps1 .led{width:calc(var(--u)*2.6);height:calc(var(--u)*2.6);box-shadow:0 0 calc(var(--u)*1.6) #3aaa35;margin-right:calc(var(--u)*1.6)}
+.skin-snes .dwrap,.skin-ps1 .dwrap{perspective:calc(var(--u)*100)}
+.skin-snes .cross,.skin-ps1 .cross{position:absolute;inset:0;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .09s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(var(--sx,0) calc(calc(var(--u)*1) - var(--sd,calc(var(--u)*0))) calc(var(--u)*1) rgba(0,0,0,.55))}
+.skin-snes .cross::before,.skin-snes .cross::after,.skin-ps1 .cross::before,.skin-ps1 .cross::after{content:"";position:absolute;border-radius:calc(var(--u)*2);background:linear-gradient(#66666c,#3a3a40);box-shadow:inset 0 calc(var(--u)*.5) 0 rgba(255,255,255,.2)}
+.skin-snes .cross::before{left:0;top:calc(var(--u)*12);width:calc(var(--u)*36);height:calc(var(--u)*12)}.skin-snes .cross::after{left:calc(var(--u)*12);top:0;width:calc(var(--u)*12);height:calc(var(--u)*36)}
+.skin-ps1 .cross::before{left:0;top:calc(var(--u)*10);width:calc(var(--u)*30);height:calc(var(--u)*10)}.skin-ps1 .cross::after{left:calc(var(--u)*10);top:0;width:calc(var(--u)*10);height:calc(var(--u)*30)}
+.skin-snes .dome,.skin-ps1 .dome{position:absolute;left:50%;top:50%;width:calc(var(--u)*6);height:calc(var(--u)*6);margin:calc(var(--u)*-3) 0 0 calc(var(--u)*-3);border-radius:50%;background:radial-gradient(circle at 40% 35%,#3c3c42,#101013 70%);z-index:2}
+.skin-snes .ar,.skin-ps1 .ar{position:absolute;width:0;height:0;border:calc(var(--u)*1.8) solid transparent;z-index:2}
+.skin-snes .ar.u{left:calc(var(--u)*15.8);top:calc(var(--u)*1.6);border-bottom:calc(var(--u)*3.4) solid #86868c;border-top:0}.skin-snes .ar.d{left:calc(var(--u)*15.8);bottom:calc(var(--u)*1.6);border-top:calc(var(--u)*3.4) solid #86868c;border-bottom:0}
+.skin-snes .ar.l{left:calc(var(--u)*1.6);top:calc(var(--u)*15.8);border-right:calc(var(--u)*3.4) solid #86868c;border-left:0}.skin-snes .ar.r{right:calc(var(--u)*1.6);top:calc(var(--u)*15.8);border-left:calc(var(--u)*3.4) solid #86868c;border-right:0}
+.skin-ps1 .ar.u{left:calc(var(--u)*13.4);top:calc(var(--u)*1);border-bottom:calc(var(--u)*2.6) solid #7a7a84;border-top:0}.skin-ps1 .ar.d{left:calc(var(--u)*13.4);bottom:calc(var(--u)*1);border-top:calc(var(--u)*2.6) solid #7a7a84;border-bottom:0}
+.skin-ps1 .ar.l{left:calc(var(--u)*1);top:calc(var(--u)*13.4);border-right:calc(var(--u)*2.6) solid #7a7a84;border-left:0}.skin-ps1 .ar.r{right:calc(var(--u)*1);top:calc(var(--u)*13.4);border-left:calc(var(--u)*2.6) solid #7a7a84;border-right:0}
+.skin-snes .ar.down,.skin-ps1 .ar.down{filter:brightness(1.8)}
+.skin-snes .tray{border-radius:50%;background:radial-gradient(circle,#d6d5d1,#cdccc8);box-shadow:inset 0 calc(var(--u)*1.2) calc(var(--u)*2.4) rgba(0,0,0,.38)}
+.skin-snes .fplate{border-radius:50%;background:radial-gradient(circle at 40% 28%,#9b9ba0,#7a7a7f);box-shadow:inset 0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.4)}
+.skin-snes .capsule{border-radius:99px;background:linear-gradient(#dad9d5,#c5c4c0);box-shadow:inset 0 calc(var(--u)*.9) calc(var(--u)*1.6) rgba(0,0,0,.32);transform:rotate(-45deg)}
+.skin-snes .pl{display:grid;place-items:center;font:900 calc(var(--u)*5.2)/1 Nunito,Arial,sans-serif;color:#cfcfd5}
+.skin-snes .fb{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*2);width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;background:radial-gradient(circle at 42% 30%,var(--c2),var(--c) 55%,var(--c3));box-shadow:0 calc(var(--u)*1.4) 0 rgba(0,0,0,.5),0 calc(var(--u)*2.2) calc(var(--u)*1.8) rgba(0,0,0,.45);display:grid;place-items:center;transition:transform .08s,box-shadow .08s}
+.skin-snes .fb.down{transform:translateY(calc(var(--u)*1.2)) scale(.94);box-shadow:0 calc(var(--u)*.2) 0 rgba(0,0,0,.5);filter:brightness(.88)}
+.skin-ps1 .fb{position:absolute;left:calc(var(--u)*1.5);top:calc(var(--u)*1.5);width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:50%;background:radial-gradient(circle at 36% 28%,#6a6a72,#34343a 45%,#1a1a1e);box-shadow:0 calc(var(--u)*1.6) 0 #0d0d10,0 calc(var(--u)*2.4) calc(var(--u)*2) rgba(0,0,0,.55);display:grid;place-items:center;transition:transform .08s}
+.skin-ps1 .fb svg{width:calc(var(--u)*8.4);height:calc(var(--u)*8.4);fill:none;stroke:var(--c);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.skin-ps1 .fb.down{transform:translateY(calc(var(--u)*1.3)) scale(.94);box-shadow:0 calc(var(--u)*.2) 0 #0d0d10;filter:brightness(.9)}
+.skin-ps1 .fb.down svg{filter:brightness(1.5) drop-shadow(0 0 calc(var(--u)*.8) var(--c))}
+.skin-snes .pill{width:calc(var(--u)*20);height:calc(var(--u)*7.2);border-radius:calc(var(--u)*3);transform:rotate(-55deg);background:linear-gradient(#6d6d73,#48484e);box-shadow:0 calc(var(--u)*.8) 0 #1b1b1f}
+.skin-snes .pill.down{transform:rotate(-55deg) translateY(calc(var(--u)*.7));box-shadow:0 calc(var(--u)*.1) 0 #1b1b1f}
+.skin-ps1 .pill{width:calc(var(--u)*15);height:calc(var(--u)*5.6);border-radius:calc(var(--u)*3);background:linear-gradient(#6b6b72,#34343a);box-shadow:0 calc(var(--u)*.8) 0 #1b1b1f;transform:rotate(-20deg)}
+.skin-ps1 .pill.down{transform:rotate(-20deg) translateY(calc(var(--u)*.7));box-shadow:0 calc(var(--u)*.1) 0 #1b1b1f}
+.skin-snes .lb,.skin-ps1 .lb{font:900 calc(var(--u)*3)/1 Nunito,Arial,sans-serif;letter-spacing:calc(var(--u)*.2);color:#55555d;text-align:center}
+.skin-ps1 .ring{width:calc(var(--u)*26);height:calc(var(--u)*26);border-radius:50%;background:radial-gradient(circle,#18181b 55%,#2c2c31 100%);box-shadow:inset 0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.8)}
+.skin-ps1 .cap{position:absolute;left:50%;top:50%;width:calc(var(--u)*18);height:calc(var(--u)*18);margin:calc(var(--u)*-9) 0 0 calc(var(--u)*-9);border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#5a5a62 0 calc(var(--u)*1.2),#3a3a40 calc(var(--u)*1.2) calc(var(--u)*2));box-shadow:0 calc(var(--u)*1.4) 0 #101013;transform:translate(calc(var(--u)*var(--tx,0)),calc(var(--u)*var(--ty,0)))}
+.skin-ps1 .cap.touch{box-shadow:0 calc(var(--u)*.5) 0 #101013;filter:brightness(1.12)}
+.skin-ps1 .cap.rest{transition:transform .14s cubic-bezier(.3,1.6,.5,1)}
+.row{display:flex;gap:calc(var(--u)*2.2);align-items:stretch}
+.skin-snes .sb,.skin-ps1 .sb{font:800 calc(var(--u)*3.4)/1 Nunito,Arial,sans-serif;padding:0 calc(var(--u)*2.6)}
+.skin-snes .sb.ic,.skin-ps1 .sb.ic{width:calc(var(--u)*12.5);min-width:44px;padding:0}
+.skin-snes .sb.menu,.skin-ps1 .sb.menu{flex:1}
+.skin-snes .sb svg,.skin-ps1 .sb svg{width:max(calc(var(--u)*4.8),20px);height:max(calc(var(--u)*4.8),20px)}
+
+/* === MODALS & OVERLAYS === */
+.cover{position:fixed;inset:0;display:none;place-items:center;text-align:center;background:rgba(7,7,12,.94);color:#f4f4fa;z-index:9;padding:24px}
+#go{display:grid}
+#go button,.roombox button{font:400 14px/1.8 'Press Start 2P',monospace;color:#000;background:#ffc800;border:3px solid #000;box-shadow:0 0 0 3px #fff;padding:18px 24px;cursor:pointer;border-radius:12px}
+#go p{margin:18px 0 0;color:#a2a2ba;font-size:15px}
+.skbox{width:min(92vw,520px);background:#14141c;border:3px solid #ffc800;border-radius:16px;padding:16px;box-shadow:0 16px 40px rgba(0,0,0,.75)}
+.skbox h3{margin:0 0 12px;font:400 12px/1.5 'Press Start 2P',monospace;color:#ffc800}
+.skgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sko{font:800 13px/1.3 Nunito,Arial,sans-serif;color:#f4f4fa;background:#1f1f2b;border:2px solid #38384a;border-radius:10px;padding:11px 10px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:3px}
+.sko small{font-size:11px;font-weight:700;color:#9b9bb0}
+.sko.on{border-color:#ffc800;background:rgba(255,200,0,.16)}
+.sko.on small{color:#ffd95a}
+.prbox{width:min(94vw,600px)}
+.prgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.prgrid .sko{align-items:center;text-align:center;padding:10px 6px}
+.prgrid .premo{font-size:24px;line-height:1.1}
+.prnote{margin:0 0 10px;font:700 12px/1.3 Nunito,Arial,sans-serif;color:#a2a2ba}
+.skx{margin-top:12px;width:100%;font:800 13px/1 Nunito,Arial,sans-serif;color:#d6d6e2;background:rgba(255,255,255,.08);border:1.5px solid #444458;border-radius:99px;padding:10px;cursor:pointer}
+.roombox{width:min(90vw,420px);background:#14141c;border:3px solid #ffc800;border-radius:18px;padding:22px}
+.roombox h3{margin:0 0 10px;font:400 13px/1.6 'Press Start 2P',monospace;color:#ffc800}
+.roombox p{margin:0 0 14px;color:#b2b2c8;font-size:14px}
+.roombox input{width:100%;box-sizing:border-box;text-align:center;text-transform:uppercase;letter-spacing:6px;font:900 26px/1.2 Nunito,Arial,sans-serif;color:#fff;background:#0b0b12;border:2px solid #44445a;border-radius:12px;padding:12px;margin-bottom:16px}
+#rot svg{animation:rot 2.4s ease-in-out infinite}
+@keyframes rot{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){#rot{display:grid}}
+@media (prefers-reduced-motion:reduce){#rot svg{animation:none}.cross,.rb,.pill,.sab-btn{transition:none}}
+/* === MANDO SABOTEADOR === */
+body.sab-mode #pad{display:none!important}
+#sabDeck{display:none;position:relative;width:min(97vw,860px);height:min(94vh,430px);flex-direction:column;justify-content:space-between;gap:clamp(6px,1.6vh,11px);padding:clamp(10px,2vh,15px) clamp(12px,2vw,18px);border-radius:20px;background:linear-gradient(165deg,#24182e 0%,#14111d 55%,#0a0910 100%);border:2.5px solid #f59e0b;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -10px 24px rgba(0,0,0,.65),0 18px 44px rgba(0,0,0,.8);overflow:hidden;box-sizing:border-box}
+#sabDeck::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(-45deg,#f59e0b 0 10px,#991b1b 10px 20px);opacity:.85}
+body.sab-mode #sabDeck{display:flex}
+.sab-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px;flex-wrap:wrap}
+.sab-title-col{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sab-title{font:400 clamp(10px,2.2vh,13px)/1.2 'Press Start 2P',monospace;color:#facc15;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.7)}
+.sab-sub{font:800 clamp(11px,2.2vh,13px)/1.2 Nunito,Arial,sans-serif;color:#fca5a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sab-sub.ready{color:#fde68a}
+.sab-sub.busy{color:#fb923c}
+.sab-sub.empty{color:#94a3b8}
+.sab-ammo{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.45);border:1.5px solid rgba(250,204,21,.45);border-radius:14px;padding:6px 12px;flex-shrink:0}
+.sab-pips{display:flex;align-items:center;gap:5px}
+.sab-pip{width:clamp(11px,2.2vh,15px);height:clamp(11px,2.2vh,15px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fef08a,#f59e0b 55%,#b45309);box-shadow:0 0 8px rgba(245,158,11,.75);border:1.5px solid #fde68a;transition:transform .2s,opacity .2s,filter .2s}
+.sab-pip.off{background:#262335;border-color:#475569;box-shadow:none;opacity:.45;transform:scale(.82)}
+.sab-cnt-wrap{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+.sab-cnt{font:900 clamp(16px,3.2vh,22px)/1 Nunito,Arial,sans-serif;color:#facc15}
+.sab-cnt.low{color:#fb923c}
+.sab-cnt.zero{color:#94a3b8}
+.sab-cnt-lbl{font:800 9px/1.1 Nunito,Arial,sans-serif;color:#cbd5e1;letter-spacing:.6px;margin-top:2px}
+.sab-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(7px,1.6vh,11px);flex:1;min-height:0}
+.sab-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(2px,.8vh,5px);padding:6px 8px;border-radius:14px;border:2px solid var(--sc2);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.2)),linear-gradient(160deg,var(--sc),var(--sc3));box-shadow:0 5px 0 var(--sc3),0 8px 16px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.35);color:#fff;cursor:pointer;text-align:center;transition:transform .08s,box-shadow .08s,filter .15s,opacity .15s;touch-action:manipulation;min-height:48px}
+.sab-btn:active:not(:disabled),.sab-btn.down:not(:disabled){transform:translateY(4px) scale(.98);box-shadow:0 1px 0 var(--sc3),0 2px 6px rgba(0,0,0,.45)}
+.sab-btn:disabled{opacity:.38;filter:grayscale(.6);cursor:not-allowed}
+.sab-btn.is-active{opacity:1!important;filter:none!important;box-shadow:0 0 0 3px #fff,0 0 22px var(--sc),0 4px 0 var(--sc3);animation:sabPulse .7s ease-in-out infinite alternate}
+@keyframes sabPulse{from{transform:scale(1)}to{transform:scale(1.02)}}
+.sab-emo{font-size:clamp(22px,5.2vh,34px);line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.sab-name{font:900 clamp(11px,2.2vh,14px)/1.1 Nunito,Arial,sans-serif;letter-spacing:.3px;text-shadow:0 1.5px 2px rgba(0,0,0,.65)}
+.sab-meta{font:800 clamp(9px,1.7vh,11px)/1.1 Nunito,Arial,sans-serif;color:rgba(255,255,255,.88);background:rgba(0,0,0,.28);border-radius:99px;padding:2px 8px}
+.sab-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#cbd5e1}
+.sab-foot .led{width:10px;height:10px;margin-right:7px;vertical-align:-1px;box-shadow:0 0 8px #3aaa35}
+.sab-foot .sb{color:#e2e8f0;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.22);height:38px;min-height:38px;padding:0 11px;font-size:12px;margin-left:0}
+.sab-foot .sb.ic{width:38px;min-width:38px;padding:0}
+.sab-foot .sb.menu[data-arm]{background:#ffc800;color:#000;border-color:#000}
+.sab-foot .sb.cam.live{border-color:#22d3ee;color:#67e8f9;background:rgba(6,182,212,.22)}
+.sab-foot .sb.prank.ready{border-color:#facc15;color:#fde047;background:rgba(250,204,21,.2)}
+.sab-foot .sab-acts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+</style>
+</head>
+<body class="skin-snes">
+<div id="stage">
+  <div id="pad" role="group" aria-label="Mando Online Insert Coins"></div>
+  <div id="sabDeck" role="region" aria-label="Mando Saboteador">
+    <div class="sab-hdr">
+      <div class="sab-title-col">
+        <div class="sab-title">😈 MANDO SABOTEADOR</div>
+        <div class="sab-sub ready" id="sabSub">⚡ ELIGE UN SABOTAJE PARA LANZAR AL JUGADOR</div>
+      </div>
+      <div class="sab-ammo" aria-live="polite">
+        <div class="sab-pips" id="sabPips"><span class="sab-pip on"></span><span class="sab-pip on"></span><span class="sab-pip on"></span><span class="sab-pip on"></span><span class="sab-pip on"></span></div>
+        <div class="sab-cnt-wrap"><span class="sab-cnt" id="sabCount">5 / 5</span><span class="sab-cnt-lbl">DISPONIBLES</span></div>
+      </div>
+    </div>
+    <div class="sab-grid" id="sabGrid">
+      <button class="sab-btn" data-sab="upside_down" style="--sc:#ef4444;--sc2:#fca5a5;--sc3:#991b1b"><span class="sab-emo">🙃</span><span class="sab-name">MUNDO DEL REVÉS</span><span class="sab-meta">5s · Pantalla 180°</span></button>
+      <button class="sab-btn" data-sab="flashlight" style="--sc:#f59e0b;--sc2:#fde68a;--sc3:#92400e"><span class="sab-emo">🔦</span><span class="sab-name">APAGÓN LINTERNA</span><span class="sab-meta">6s · Oscuridad total</span></button>
+      <button class="sab-btn" data-sab="confetti" style="--sc:#ec4899;--sc2:#f9a8d4;--sc3:#9d174d"><span class="sab-emo">🎉</span><span class="sab-name">LLUVIA CONFETI</span><span class="sab-meta">5.5s · Tormenta emoji</span></button>
+      <button class="sab-btn" data-sab="grayscale" style="--sc:#64748b;--sc2:#cbd5e1;--sc3:#334155"><span class="sab-emo">📺</span><span class="sab-name">TELE DE 1985</span><span class="sab-meta">5s · Blanco y negro CRT</span></button>
+      <button class="sab-btn" data-sab="earthquake" style="--sc:#f97316;--sc2:#fdba74;--sc3:#9a3412"><span class="sab-emo">🌋</span><span class="sab-name">TERREMOTO</span><span class="sab-meta">4.5s · Temblor + vibra</span></button>
+      <button class="sab-btn" data-sab="mirror" style="--sc:#8b5cf6;--sc2:#c4b5fd;--sc3:#5b21b6"><span class="sab-emo">🪞</span><span class="sab-name">ESPEJO LOCO</span><span class="sab-meta">5s · Pantalla espejo</span></button>
+    </div>
+    <div class="sab-foot">
+      <span><i class="led off" id="sabLed"></i><span id="sabPl">SABOTEADOR</span></span>
+      <div class="sab-acts">
+        <button class="sb menu" id="sabMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>VOLVER AL MENÚ</span></button>
+        <button class="sb ic cam" id="sabCam" aria-pressed="true" aria-label="Cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/><path class="x" d="M3 3l18 18"/></svg></button>
+        <button class="sb ic prank" id="sabPrank" aria-label="Enviar broma a la cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.7 2.2 2.5 3.5 2.5s2.5-.8 3.5-2.5"/><path d="M12 16v2.2a1.3 1.3 0 0 0 2.6 0V15"/><path d="M8.5 9.5l1.8 1-1.8 1"/><circle cx="15.2" cy="10.2" r=".9" fill="currentColor"/></svg></button>
+        <button class="sb ic" id="sabSnd" aria-pressed="true" aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M3 3l18 18"/></svg></button>
+        <button class="sb ic" id="sabVib" aria-pressed="true" aria-label="Vibración"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path class="w" d="M4 8v8M20 8v8M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="cover" id="roomModal">
+  <div class="roombox">
+    <h3>CÓDIGO DE SALA</h3>
+    <p>Introduce el código de 6 letras que aparece en la TV en «Conectar Mandos».</p>
+    <input id="roomInput" maxlength="8" placeholder="EJ. K7M4P9" autocomplete="off">
+    <button id="roomConnectBtn">CONECTAR</button>
+  </div>
+</div>
+
+<div class="cover" id="go"><div><button id="gob">▶ TOCA PARA JUGAR</button><p>Se abrirá en pantalla completa y con cámara lista para partidas.</p></div></div>
+<div class="cover" id="skm" role="dialog" aria-modal="true" aria-label="Elegir skin de mando"><div class="skbox"><h3>ELEGIR MANDO</h3><div class="skgrid"><button class="sko" data-sk="auto">🔄 AUTOMÁTICO<small>Detecta el emulador de la TV</small></button><button class="sko" data-sk="nes">🎮 NES<small>8-bit Clásico (A/B)</small></button><button class="sko" data-sk="snes">🕹️ SUPER NINTENDO<small>A/B/X/Y + L/R</small></button><button class="sko" data-sk="ps1">🎯 PLAYSTATION<small>DualShock + Analógicos</small></button></div><button class="skx" id="skc">CERRAR</button></div></div>
+<div class="cover" id="prm" role="dialog" aria-modal="true" aria-label="Enviar broma a la cámara"><div class="skbox prbox"><h3>BROMAS EN CÁMARA</h3><p class="prnote" id="prNote">Salta justo encima del avatar de videollamada del rival</p><div class="prgrid"><button class="sko" data-prank="water_bucket"><span class="premo">🪣</span>Cubo de agua<small>¡Splash!</small></button><button class="sko" data-prank="mock_face"><span class="premo">😜</span>Cara burlona<small>¡Jajaja!</small></button><button class="sko" data-prank="tomato"><span class="premo">🍅</span>Tomatazo<small>¡Splat!</small></button><button class="sko" data-prank="pie"><span class="premo">🥧</span>Tartazo<small>¡Zasca!</small></button><button class="sko" data-prank="ko_stars"><span class="premo">💫</span>Estrellitas<small>¡Mareo!</small></button><button class="sko" data-prank="freeze"><span class="premo">🧊</span>Congelar<small>¡Brrr!</small></button><button class="sko" data-prank="heart_kiss"><span class="premo">😘</span>Besos<small>¡Muak!</small></button><button class="sko" data-prank="confetti"><span class="premo">🎉</span>Fiesta<small>¡Troleo!</small></button></div><button class="skx" id="prc">CERRAR</button></div></div>
+<div class="cover" id="rot"><div><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#ffc800" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 19h2"/></svg><p style="font:400 14px/1.8 'Press Start 2P',monospace;margin:20px 0 0">GIRA EL MÓVIL</p></div></div>
+
+<script>
+const SB_HOST = (new URLSearchParams(location.search).get('sb') || 'jncqbrijyptefsgljwjx.supabase.co').trim();
+const SB_KEY = 'sb_publishable_sDt_KaaLFQwIRcGOTqjHiA_3WIxRQV3';
+const CID = sessionStorage.getItem('ic_cid') || (() => { const id = 'c_' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('ic_cid', id); return id; })();
+
+const CONTROLS_HTML = `
+  <button class="sb menu" id="bm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>VOLVER AL MENÚ</span></button>
+  <button class="sb ic cam" id="bc" aria-pressed="true" aria-label="Cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/><path class="x" d="M3 3l18 18"/></svg></button>
+  <button class="sb ic prank" id="bp" aria-label="Enviar broma a la cámara"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1 1.7 2.2 2.5 3.5 2.5s2.5-.8 3.5-2.5"/><path d="M12 16v2.2a1.3 1.3 0 0 0 2.6 0V15"/><path d="M8.5 9.5l1.8 1-1.8 1"/><circle cx="15.2" cy="10.2" r=".9" fill="currentColor"/></svg></button>
+  <button class="sb ic sk" id="bk" aria-label="Cambiar skin de mando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="19" height="10" rx="4"/><path d="M6.5 12h3M8 10.5v3M15.5 11h.01M17.5 13h.01"/></svg></button>
+  <button class="sb ic" id="bs" aria-pressed="true" aria-label="Sonido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M3 3l18 18"/></svg></button>
+  <button class="sb ic" id="bv" aria-pressed="true" aria-label="Vibración"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="18" rx="2"/><path class="w" d="M4 8v8M20 8v8M1.5 10.5v3M22.5 10.5v3"/><path class="x" d="M3 3l18 18"/></svg></button>
+`;
+
+const TEMPLATES = {
+  nes: `
+    <div class="shell"></div><div class="face"></div>
+    <div class="bar" style="top:6.2cqw"></div><div class="bar" style="top:10.9cqw"></div>
+    <div class="logo">INSERTCOINS</div>
+    <div class="lbl" style="left:37.4cqw">SELECT</div><div class="lbl" style="left:50.2cqw">START</div>
+    <div class="plate"></div>
+    <div class="z" data-z="rect" data-b="SELECT" style="left:34.5cqw;top:21.5cqw;width:13cqw;height:11cqw"><div class="pill" data-v data-b="SELECT"></div></div>
+    <div class="z" data-z="rect" data-b="START" style="left:47.5cqw;top:21.5cqw;width:13cqw;height:11cqw"><div class="pill" data-v data-b="START"></div></div>
+    <div class="tray"></div>
+    <div class="dwrap"><div class="cross"><i class="ar u" data-v data-b="UP"></i><i class="ar d" data-v data-b="DOWN"></i><i class="ar l" data-v data-b="LEFT"></i><i class="ar r" data-v data-b="RIGHT"></i><div class="dome"></div></div></div>
+    <div data-z="dpad" style="left:3cqw;top:7cqw;width:28cqw;height:28cqw;border-radius:50%"></div>
+    <div class="bp" style="left:68cqw"></div><div class="bp" style="left:81cqw"></div>
+    <div class="z" data-z="circle" data-b="B" style="left:66.5cqw;top:16.5cqw;width:15cqw;height:15cqw"><div class="rb" data-v data-b="B"></div></div>
+    <div class="z" data-z="circle" data-b="A" style="left:79.5cqw;top:16.5cqw;width:15cqw;height:15cqw"><div class="rb" data-v data-b="A"></div></div>
+    <div class="ab" style="left:73.1cqw">B</div><div class="ab" style="left:86.1cqw">A</div>
+    <div class="strip"><span><i class="led off" id="led"></i><span id="pl">CONECTANDO…</span></span><span>${CONTROLS_HTML}</span></div>
+  `,
+  snes: `
+    <svg class="shell" viewBox="0 0 220 105" preserveAspectRatio="none"><defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfded9"/><stop offset=".55" stop-color="#cfcec9"/><stop offset="1" stop-color="#b6b5b0"/></linearGradient></defs><path d="M50 6H150C192 6 213 24 213 46C213 70 196 98 164 98H52C24 98 6 76 6 50C6 24 24 6 50 6Z" fill="url(#gs)" stroke="rgba(255,255,255,.6)" stroke-width=".7"/></svg>
+    <div class="z" data-z="rect" data-b="L" style="left:calc(var(--u)*14);top:calc(var(--u)*0.5);width:calc(var(--u)*50);height:calc(var(--u)*12.5)"><div class="bump" data-v data-b="L">L</div></div>
+    <div class="z" data-z="rect" data-b="R" style="left:calc(var(--u)*156);top:calc(var(--u)*0.5);width:calc(var(--u)*50);height:calc(var(--u)*12.5)"><div class="bump" data-v data-b="R">R</div></div>
+    <div class="st" style="left:calc(var(--u)*72);top:calc(var(--u)*0);width:calc(var(--u)*76);height:calc(var(--u)*7)"><i class="led off" id="led"></i><span id="pl">CONECTANDO…</span></div>
+    <div class="logo" style="left:calc(var(--u)*66);top:calc(var(--u)*19);width:calc(var(--u)*76);height:calc(var(--u)*8)">INSERTCOINS</div>
+    <div class="tray" style="left:calc(var(--u)*23);top:calc(var(--u)*23);width:calc(var(--u)*54);height:calc(var(--u)*54)"></div>
+    <div class="dwrap" style="left:calc(var(--u)*32);top:calc(var(--u)*32);width:calc(var(--u)*36);height:calc(var(--u)*36)"><div class="cross"><i class="ar u" data-v data-b="UP"></i><i class="ar d" data-v data-b="DOWN"></i><i class="ar l" data-v data-b="LEFT"></i><i class="ar r" data-v data-b="RIGHT"></i><div class="dome"></div></div></div>
+    <div data-z="dpad" style="left:calc(var(--u)*21);top:calc(var(--u)*21);width:calc(var(--u)*58);height:calc(var(--u)*58);border-radius:50%"></div>
+    <div class="z" data-z="rect" data-b="SELECT" style="left:calc(var(--u)*84);top:calc(var(--u)*44);width:calc(var(--u)*24);height:calc(var(--u)*24)"><div class="pill" data-v data-b="SELECT"></div></div><div class="lb" style="left:calc(var(--u)*82);top:calc(var(--u)*68);width:calc(var(--u)*28);height:calc(var(--u)*4)">SELECT</div>
+    <div class="z" data-z="rect" data-b="START" style="left:calc(var(--u)*109);top:calc(var(--u)*44);width:calc(var(--u)*24);height:calc(var(--u)*24)"><div class="pill" data-v data-b="START"></div></div><div class="lb" style="left:calc(var(--u)*107);top:calc(var(--u)*68);width:calc(var(--u)*28);height:calc(var(--u)*4)">START</div>
+    <div class="fplate" style="left:calc(var(--u)*141);top:calc(var(--u)*15);width:calc(var(--u)*62);height:calc(var(--u)*62)"></div>
+    <div class="capsule" style="left:calc(var(--u)*142.25);top:calc(var(--u)*28.25);width:calc(var(--u)*44);height:calc(var(--u)*20)"></div><div class="capsule" style="left:calc(var(--u)*157.75);top:calc(var(--u)*43.75);width:calc(var(--u)*44);height:calc(var(--u)*20)"></div>
+    <div class="pl" style="left:calc(var(--u)*179);top:calc(var(--u)*17);width:calc(var(--u)*8);height:calc(var(--u)*8)">X</div><div class="pl" style="left:calc(var(--u)*194);top:calc(var(--u)*32);width:calc(var(--u)*8);height:calc(var(--u)*8)">A</div><div class="pl" style="left:calc(var(--u)*142);top:calc(var(--u)*53);width:calc(var(--u)*8);height:calc(var(--u)*8)">Y</div><div class="pl" style="left:calc(var(--u)*156);top:calc(var(--u)*68);width:calc(var(--u)*8);height:calc(var(--u)*8)">B</div>
+    <div class="z" data-z="circle" data-b="X" style="left:calc(var(--u)*163.2);top:calc(var(--u)*21.7);width:calc(var(--u)*17.6);height:calc(var(--u)*17.6)"><div class="fb" data-v data-b="X" style="--c:#2f56d6;--c2:#7f9cff;--c3:#14308f"></div></div>
+    <div class="z" data-z="circle" data-b="Y" style="left:calc(var(--u)*147.7);top:calc(var(--u)*37.2);width:calc(var(--u)*17.6);height:calc(var(--u)*17.6)"><div class="fb" data-v data-b="Y" style="--c:#1f9a4a;--c2:#6fdc92;--c3:#0d6a2c"></div></div>
+    <div class="z" data-z="circle" data-b="A" style="left:calc(var(--u)*178.7);top:calc(var(--u)*37.2);width:calc(var(--u)*17.6);height:calc(var(--u)*17.6)"><div class="fb" data-v data-b="A" style="--c:#e0302b;--c2:#ff8c84;--c3:#9a1511"></div></div>
+    <div class="z" data-z="circle" data-b="B" style="left:calc(var(--u)*163.2);top:calc(var(--u)*52.7);width:calc(var(--u)*17.6);height:calc(var(--u)*17.6)"><div class="fb" data-v data-b="B" style="--c:#f5c518;--c2:#fff08a;--c3:#b88700"></div></div>
+    <div class="row" style="left:calc(var(--u)*38);top:calc(var(--u)*82);width:calc(var(--u)*144);height:calc(var(--u)*11.5)">${CONTROLS_HTML}</div>
+  `,
+  ps1: `
+    <svg class="shell" viewBox="0 0 210 100" preserveAspectRatio="none"><defs><linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6d6da"/><stop offset=".55" stop-color="#bdbdc3"/><stop offset="1" stop-color="#9a9aa1"/></linearGradient></defs><path d="M30 14H180Q200 14 204 36L208 66Q210 97 190 97Q172 97 166 90Q160 97 105 97Q50 97 44 90Q38 97 20 97Q0 97 2 66L6 36Q10 14 30 14Z" fill="url(#gp)" stroke="rgba(255,255,255,.5)" stroke-width=".7"/></svg>
+    <div class="z" data-z="rect" data-b="L2" style="left:calc(var(--u)*10);top:calc(var(--u)*2);width:calc(var(--u)*30);height:calc(var(--u)*14)"><div class="bump" data-v data-b="L2">L2</div></div>
+    <div class="z" data-z="rect" data-b="L1" style="left:calc(var(--u)*43);top:calc(var(--u)*2);width:calc(var(--u)*30);height:calc(var(--u)*14)"><div class="bump" data-v data-b="L1">L1</div></div>
+    <div class="z" data-z="rect" data-b="R1" style="left:calc(var(--u)*137);top:calc(var(--u)*2);width:calc(var(--u)*30);height:calc(var(--u)*14)"><div class="bump" data-v data-b="R1">R1</div></div>
+    <div class="z" data-z="rect" data-b="R2" style="left:calc(var(--u)*170);top:calc(var(--u)*2);width:calc(var(--u)*30);height:calc(var(--u)*14)"><div class="bump" data-v data-b="R2">R2</div></div>
+    <div class="st" style="left:calc(var(--u)*78);top:calc(var(--u)*3.5);width:calc(var(--u)*54);height:calc(var(--u)*9)"><i class="led off" id="led"></i><span id="pl">CONECTANDO…</span></div>
+    <div class="logo" style="left:calc(var(--u)*60);top:calc(var(--u)*19);width:calc(var(--u)*90);height:calc(var(--u)*8)">INSERTCOINS</div>
+    <div class="dwrap" style="left:calc(var(--u)*23);top:calc(var(--u)*25);width:calc(var(--u)*30);height:calc(var(--u)*30)"><div class="cross"><i class="ar u" data-v data-b="UP"></i><i class="ar d" data-v data-b="DOWN"></i><i class="ar l" data-v data-b="LEFT"></i><i class="ar r" data-v data-b="RIGHT"></i><div class="dome"></div></div></div>
+    <div data-z="dpad" style="left:calc(var(--u)*16);top:calc(var(--u)*18);width:calc(var(--u)*44);height:calc(var(--u)*44);border-radius:50%"></div>
+    <div class="z" data-z="circle" data-b="TRIANGLE" style="left:calc(var(--u)*163);top:calc(var(--u)*18);width:calc(var(--u)*18);height:calc(var(--u)*18)"><div class="fb" data-v data-b="TRIANGLE" style="--c:#38c79a"><svg viewBox="0 0 24 24"><path d="M12 4.5 20.5 19H3.5z"/></svg></div></div>
+    <div class="z" data-z="circle" data-b="SQUARE" style="left:calc(var(--u)*146);top:calc(var(--u)*35);width:calc(var(--u)*18);height:calc(var(--u)*18)"><div class="fb" data-v data-b="SQUARE" style="--c:#e07cc4"><svg viewBox="0 0 24 24"><rect x="5.2" y="5.2" width="13.6" height="13.6"/></svg></div></div>
+    <div class="z" data-z="circle" data-b="CIRCLE" style="left:calc(var(--u)*180);top:calc(var(--u)*35);width:calc(var(--u)*18);height:calc(var(--u)*18)"><div class="fb" data-v data-b="CIRCLE" style="--c:#ee4b4b"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.6"/></svg></div></div>
+    <div class="z" data-z="circle" data-b="CROSS" style="left:calc(var(--u)*163);top:calc(var(--u)*52);width:calc(var(--u)*18);height:calc(var(--u)*18)"><div class="fb" data-v data-b="CROSS" style="--c:#5b8cf0"><svg viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></svg></div></div>
+    <div class="z" data-z="rect" data-b="SELECT" style="left:calc(var(--u)*80);top:calc(var(--u)*28);width:calc(var(--u)*24);height:calc(var(--u)*15)"><div class="pill" data-v data-b="SELECT"></div></div><div class="lb" style="left:calc(var(--u)*80);top:calc(var(--u)*41.5);width:calc(var(--u)*24);height:calc(var(--u)*4)">SELECT</div>
+    <div class="z" data-z="rect" data-b="START" style="left:calc(var(--u)*106);top:calc(var(--u)*28);width:calc(var(--u)*24);height:calc(var(--u)*15)"><div class="pill" data-v data-b="START"></div></div><div class="lb" style="left:calc(var(--u)*106);top:calc(var(--u)*41.5);width:calc(var(--u)*24);height:calc(var(--u)*4)">START</div>
+    <div class="z" data-z="stick" data-s="L" style="left:calc(var(--u)*63);top:calc(var(--u)*45.5);width:calc(var(--u)*30);height:calc(var(--u)*30)"><div class="ring"></div><div class="cap rest" id="capL"></div></div>
+    <div class="z" data-z="stick" data-s="R" style="left:calc(var(--u)*117);top:calc(var(--u)*45.5);width:calc(var(--u)*30);height:calc(var(--u)*30)"><div class="ring"></div><div class="cap rest" id="capR"></div></div>
+    <div class="row" style="left:calc(var(--u)*38);top:calc(var(--u)*79.75);width:calc(var(--u)*134);height:calc(var(--u)*12)">${CONTROLS_HTML}</div>
+  `
+};
+
+const KEYMAP = {
+  nes: { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', z: 'B', Z: 'B', x: 'A', X: 'A', Shift: 'SELECT', Enter: 'START' },
+  snes: { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', x: 'A', X: 'A', z: 'B', Z: 'B', s: 'X', S: 'X', a: 'Y', A: 'Y', q: 'L', Q: 'L', w: 'R', W: 'R', Shift: 'SELECT', Enter: 'START' },
+  ps1: { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', x: 'CROSS', X: 'CROSS', c: 'CIRCLE', C: 'CIRCLE', z: 'SQUARE', Z: 'SQUARE', s: 'TRIANGLE', S: 'TRIANGLE', q: 'L1', Q: 'L1', w: 'L2', W: 'L2', e: 'R1', E: 'R1', r: 'R2', R: 'R2', Shift: 'SELECT', Enter: 'START' }
+};
+
+const $ = s => document.querySelector(s);
+const QS = new URLSearchParams(location.search);
+let ROOM = (QS.get('room') || '').trim().toUpperCase();
+let THIS_SYS = (['nes', 'snes', 'ps1'].includes((QS.get('sys') || '').toLowerCase())) ? QS.get('sys').toLowerCase() : 'snes';
+let manualSkin = QS.get('manual') === '1';
+const CAN_VIB = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+let snd = true, vib = CAN_VIB, AC, cur = new Set(), lock;
+let sabState = { on: false, rem: 5, max: 5, busy: false, act: '' };
+let sabLockUntil = 0;
+const ptr = new Map(), keys = new Set();
+let zones = [], sticks = [];
+
+function tick(down) { if (!snd) return; try {
+  AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, n = AC.sampleRate * .03 | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = down ? 1100 : 1900; g.gain.value = down ? .42 : .18;
+  s.connect(f); f.connect(g); g.connect(AC.destination); s.start(t);
+  if (down) { const o = AC.createOscillator(), og = AC.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(50, t + .05);
+    og.gain.setValueAtTime(.2, t); og.gain.exponentialRampToValueAtTime(.001, t + .06); o.connect(og); og.connect(AC.destination); o.start(t); o.stop(t + .07); } } catch (e) {} }
+const buzz = d => { try { if (d && vib && CAN_VIB) navigator.vibrate(32); } catch (e) {} };
+
+function hit(x, y) {
+  const out = new Set(); let best = null, bd = 9;
+  zones.forEach(z => { const r = z.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2), rad = r.width / 2, k = z.dataset.z;
+    if (k === 'dpad') { if (Math.hypot(dx, dy) <= rad * 1.2) { const th = rad * .2, ax = Math.abs(dx), ay = Math.abs(dy); let h = ax > th, v = ay > th;
+      if (h && v) { if (ax > ay * 2.2) v = false; else if (ay > ax * 2.2) h = false; }
+      if (v) out.add(dy < 0 ? 'UP' : 'DOWN'); if (h) out.add(dx < 0 ? 'LEFT' : 'RIGHT'); } }
+    else if (k === 'circle') { const q = Math.hypot(dx, dy) / rad; if (q <= 1.05 && q < bd) { bd = q; best = z.dataset.b; } }
+    else if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) out.add(z.dataset.b); });
+  if (best) out.add(best); return out;
+}
+function stickAt(x, y) { return sticks.find(z => { const r = z.getBoundingClientRect(); return Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) <= r.width / 2; }); }
+function emit(b, d) {
+  document.querySelectorAll('[data-v][data-b="' + b + '"]').forEach(e => e.classList.toggle('down', !!d));
+  tick(d); buzz(d);
+  sendMsg({ t: 'btn', b, d });
+}
+function update() {
+  const n = new Set(keys); ptr.forEach(p => p.b.forEach(b => n.add(b)));
+  n.forEach(b => { if (!cur.has(b)) emit(b, 1); }); cur.forEach(b => { if (!n.has(b)) emit(b, 0); }); cur = n;
+  const c = $('.cross');
+  if (c) {
+    const rx = (n.has('UP') ? 9 : 0) - (n.has('DOWN') ? 9 : 0), ry = (n.has('RIGHT') ? 9 : 0) - (n.has('LEFT') ? 9 : 0);
+    c.style.setProperty('--rx', rx + 'deg'); c.style.setProperty('--ry', ry + 'deg');
+    c.style.setProperty('--sx', (-ry / 9 * .6) + 'cqw'); c.style.setProperty('--sd', (rx || ry) ? '.5cqw' : '0cqw');
+  }
+}
+
+const axes = { L: [0, 0], R: [0, 0] }, sent = { L: '0,0', R: '0,0' }; let raf = 0;
+function flushAxes() { raf = 0; ['L', 'R'].forEach(s => { let [x, y] = axes[s]; if (Math.hypot(x, y) < .1) { x = 0; y = 0; } x = Math.round(x * 100) / 100; y = Math.round(y * 100) / 100;
+  const k = x + ',' + y; if (k !== sent[s]) { sent[s] = k; sendMsg({ t: 'axis', s, x, y }); } }); }
+function moveStick(p, e) {
+  const z = p.s, r = z.getBoundingClientRect(), R = r.width / 2 * .867; let vx = (e.clientX - (r.left + r.width / 2)) / R, vy = (e.clientY - (r.top + r.height / 2)) / R; const len = Math.hypot(vx, vy);
+  if (len > 1) { vx /= len; vy /= len; }
+  const cap = $('#cap' + z.dataset.s); if (cap) { cap.classList.remove('rest'); cap.classList.add('touch'); cap.style.setProperty('--tx', vx * 5); cap.style.setProperty('--ty', vy * 5); }
+  axes[z.dataset.s] = [vx, vy]; if (!raf) raf = requestAnimationFrame(flushAxes);
+}
+function freeStick(p) { const s = p.s.dataset.s, cap = $('#cap' + s); if (cap) { cap.classList.add('rest'); cap.classList.remove('touch'); cap.style.setProperty('--tx', 0); cap.style.setProperty('--ty', 0); } axes[s] = [0, 0]; if (!raf) raf = requestAnimationFrame(flushAxes); }
+function releaseAll() { ptr.forEach(p => { if (p.s) freeStick(p); }); ptr.clear(); keys.clear(); update(); }
+
+function syncSoundUi() { [$('#bs'), $('#sabSnd')].forEach(el => el && el.setAttribute('aria-pressed', snd)); }
+function toggleSound() { snd = !snd; syncSoundUi(); }
+function syncVibUi() {
+  [$('#bv'), $('#sabVib')].forEach(el => {
+    if (!el) return;
+    if (!CAN_VIB) el.style.display = 'none';
+    else el.setAttribute('aria-pressed', vib);
+  });
+}
+function toggleVib() {
+  vib = !vib;
+  syncVibUi();
+  if (vib) { try { const ok = navigator.vibrate(45); if (ok === false) { vib = false; syncVibUi(); } } catch (err) {} }
+}
+function toggleCamAllow() { camAllow = !camAllow; camErr = false; syncCamera(); }
+function openPrankModal() {
+  releaseAll();
+  const note = $('#prNote');
+  if (note) {
+    note.textContent = tvCamWanted
+      ? 'Salta justo encima del avatar de videollamada del rival'
+      : 'Activa la cámara en partida (Modo 2 Casas) para ver la animación en el avatar';
+  }
+  $('#prm').style.display = 'grid';
+}
+let mt;
+function bindMenuBtn(b) {
+  if (!b) return;
+  b.onclick = e => {
+    const btn = e.currentTarget, l = btn.querySelector('span');
+    if (!btn.dataset.arm) {
+      btn.dataset.arm = 1; l.textContent = '¿SEGURO? OTRA VEZ';
+      mt = setTimeout(() => { delete btn.dataset.arm; l.textContent = 'VOLVER AL MENÚ'; }, 2500);
+    } else {
+      clearTimeout(mt); delete btn.dataset.arm; l.textContent = 'VOLVER AL MENÚ'; sendMsg({ t: 'menu' });
+    }
+  };
+}
+if (!CAN_VIB) vib = false;
+if ($('#sabSnd')) $('#sabSnd').onclick = toggleSound;
+if ($('#sabVib') && CAN_VIB) $('#sabVib').onclick = toggleVib;
+if ($('#sabCam')) $('#sabCam').onclick = toggleCamAllow;
+if ($('#sabPrank')) $('#sabPrank').onclick = openPrankModal;
+bindMenuBtn($('#sabMenu'));
+
+function renderSkin(sys) {
+  releaseAll();
+  THIS_SYS = ['nes', 'snes', 'ps1'].includes(sys) ? sys : 'snes';
+  document.body.className = 'skin-' + THIS_SYS + (sabState.on ? ' sab-mode' : '');
+  $('#pad').innerHTML = TEMPLATES[THIS_SYS];
+  zones = [...document.querySelectorAll('[data-z]')].filter(z => z.dataset.z !== 'stick');
+  sticks = [...document.querySelectorAll('[data-z=stick]')];
+  syncSoundUi();
+  syncVibUi();
+  $('#bs').onclick = toggleSound;
+  if ($('#bv') && CAN_VIB) $('#bv').onclick = toggleVib;
+  $('#bc').onclick = toggleCamAllow;
+  $('#bp').onclick = openPrankModal;
+  $('#bk').onclick = () => { releaseAll(); syncSkinUi(); $('#skm').style.display = 'grid'; };
+  bindMenuBtn($('#bm'));
+  syncSkinUi();
+  syncCamBtn();
+  setLed();
+}
+
+const st = $('#stage');
+st.addEventListener('pointerdown', e => { if (sabState.on || e.target.closest('.sb') || e.target.closest('#sabDeck')) return;
+  const sz = stickAt(e.clientX, e.clientY);
+  if (sz) { const p = { b: new Set(), s: sz }; ptr.set(e.pointerId, p); moveStick(p, e); tick(true); buzz(1); } else { ptr.set(e.pointerId, { b: hit(e.clientX, e.clientY), s: null }); }
+  update(); });
+st.addEventListener('pointermove', e => { const p = ptr.get(e.pointerId); if (!p) return; if (p.s) moveStick(p, e); else { p.b = hit(e.clientX, e.clientY); update(); } });
+['pointerup', 'pointercancel'].forEach(t => st.addEventListener(t, e => { const p = ptr.get(e.pointerId); if (p && p.s) freeStick(p); ptr.delete(e.pointerId); update(); }));
+document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); else wake(); });
+addEventListener('blur', releaseAll);
+addEventListener('keydown', e => { if (sabState.on) return; const b = (KEYMAP[THIS_SYS] || KEYMAP.snes)[e.key]; if (b) { e.preventDefault(); keys.add(b); update(); } });
+addEventListener('keyup', e => { if (sabState.on) return; const b = (KEYMAP[THIS_SYS] || KEYMAP.snes)[e.key]; if (b) { keys.delete(b); update(); } });
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+/* ================= Skin modal ================= */
+function syncSkinUi() {
+  const bk = $('#bk'); if (bk) bk.classList.toggle('man', manualSkin);
+  document.querySelectorAll('#skm .sko').forEach(b => {
+    const k = b.dataset.sk;
+    b.classList.toggle('on', manualSkin ? k === THIS_SYS : (k === 'auto' || k === THIS_SYS));
+  });
+}
+function chooseSkin(choice) {
+  $('#skm').style.display = 'none';
+  if (choice === 'auto') {
+    manualSkin = false; syncSkinUi();
+    sendMsg({ t: 'join', sys: THIS_SYS, manual: false });
+  } else {
+    manualSkin = true;
+    if (choice !== THIS_SYS) renderSkin(choice); else syncSkinUi();
+    sendMsg({ t: 'join', sys: THIS_SYS, manual: true });
+  }
+}
+$('#skc').onclick = () => { $('#skm').style.display = 'none'; };
+$('#skm').onclick = e => { if (e.target === $('#skm')) $('#skm').style.display = 'none'; };
+document.querySelectorAll('#skm .sko').forEach(b => { b.onclick = () => chooseSkin(b.dataset.sk); });
+$('#prc').onclick = () => { $('#prm').style.display = 'none'; };
+$('#prm').onclick = e => { if (e.target === $('#prm')) $('#prm').style.display = 'none'; };
+document.querySelectorAll('#prm [data-prank]').forEach(b => {
+  b.onclick = () => {
+    const prank = b.dataset.prank;
+    $('#prm').style.display = 'none';
+    tick(1); buzz(1);
+    sendMsg({ t: 'cam_prank', prank });
+    [$('#bp'), $('#sabPrank')].forEach(el => {
+      if (el) { el.classList.add('sent'); setTimeout(() => el.classList.remove('sent'), 700); }
+    });
+  };
+});
+
+/* ================= Cámara frontal en partida ================= */
+let camAllow = true, tvCamWanted = false, camStream = null, camTimer = null, camVideo = null, camCanvas = null, camErr = false;
+function syncCamBtn() {
+  [$('#bc'), $('#sabCam')].forEach(b => {
+    if (!b) return;
+    b.setAttribute('aria-pressed', camAllow ? 'true' : 'false');
+    b.classList.toggle('live', !!camStream);
+    b.classList.toggle('muted', !camAllow);
+    b.classList.toggle('err', camErr);
+  });
+  [$('#bp'), $('#sabPrank')].forEach(bp => {
+    if (bp) bp.classList.toggle('ready', !!tvCamWanted);
+  });
+}
+function stopCamera() {
+  if (camTimer) { clearInterval(camTimer); camTimer = null; }
+  if (camStream) { try { camStream.getTracks().forEach(t => t.stop()); } catch (e) {} camStream = null; }
+  if (camVideo) { try { camVideo.srcObject = null; } catch (e) {} }
+  sendMsg({ t: 'cam_state', active: false });
+  syncCamBtn();
+}
+async function startCamera() {
+  if (camStream) return;
+  if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    camErr = true; syncCamBtn(); setLed(); return;
+  }
+  try {
+    camErr = false;
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 240 }, height: { ideal: 240 }, frameRate: { ideal: 15 } }, audio: false });
+    if (!camVideo) { camVideo = document.createElement('video'); camVideo.id = 'camvid'; camVideo.muted = true; camVideo.playsInline = true; camVideo.autoplay = true; document.body.appendChild(camVideo); }
+    if (!camCanvas) { camCanvas = document.createElement('canvas'); camCanvas.width = 144; camCanvas.height = 144; }
+    camVideo.srcObject = camStream;
+    try { await camVideo.play(); } catch (e) {}
+    syncCamBtn(); setLed();
+    const ctx = camCanvas.getContext('2d');
+    camTimer = setInterval(() => {
+      if (!wsOK || !player || !camVideo || camVideo.readyState < 2 || camVideo.videoWidth === 0) return;
+      const vw = camVideo.videoWidth, vh = camVideo.videoHeight, side = Math.min(vw, vh);
+      const sx = (vw - side) / 2, sy = (vh - side) / 2;
+      ctx.save(); ctx.translate(144, 0); ctx.scale(-1, 1);
+      ctx.drawImage(camVideo, sx, sy, side, side, 0, 0, 144, 144);
+      ctx.restore();
+      const b64 = camCanvas.toDataURL('image/jpeg', 0.56).split(',')[1];
+      if (b64 && b64.length < 120000) sendMsg({ t: 'cam_frame', img: b64 });
+    }, 90);
+  } catch (e) { camErr = true; stopCamera(); setLed(); }
+}
+function syncCamera() { if (tvCamWanted && camAllow && wsOK && player) startCamera(); else stopCamera(); }
+
+/* ================= Mando Saboteador (5 sabotajes) ================= */
+const SAB_NAMES = {
+  upside_down: '🙃 Mundo del Revés',
+  flashlight: '🔦 Apagón Linterna',
+  confetti: '🎉 Lluvia de Confeti',
+  grayscale: '📺 Tele de 1985',
+  earthquake: '🌋 Terremoto Bowser',
+  mirror: '🪞 Espejo Loco'
+};
+function sabSound() {
+  if (!snd) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(340, t);
+    o.frequency.exponentialRampToValueAtTime(110, t + 0.16);
+    g.gain.setValueAtTime(0.24, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + 0.19);
+  } catch (e) {}
+}
+function renderSabDeck() {
+  document.body.classList.toggle('sab-mode', !!sabState.on);
+  const cnt = $('#sabCount'), sub = $('#sabSub'), pips = $('#sabPips');
+  if (cnt) {
+    cnt.textContent = sabState.rem + ' / ' + sabState.max;
+    cnt.className = 'sab-cnt' + (sabState.rem <= 0 ? ' zero' : (sabState.rem <= 2 ? ' low' : ''));
+  }
+  if (pips) {
+    let html = '';
+    for (let i = 0; i < sabState.max; i++) html += '<span class="sab-pip ' + (i < sabState.rem ? 'on' : 'off') + '"></span>';
+    pips.innerHTML = html;
+  }
+  const locked = sabState.busy || sabState.rem <= 0 || Date.now() < sabLockUntil;
+  if (sub) {
+    if (sabState.busy && sabState.act) {
+      sub.textContent = '🔥 ACTIVO: ' + (SAB_NAMES[sabState.act] || sabState.act);
+      sub.className = 'sab-sub busy';
+    } else if (sabState.rem <= 0) {
+      sub.textContent = '💀 SIN SABOTAJES DISPONIBLES EN ESTA RONDA';
+      sub.className = 'sab-sub empty';
+    } else if (Date.now() < sabLockUntil) {
+      sub.textContent = '⚡ ENVIANDO SABOTAJE…';
+      sub.className = 'sab-sub busy';
+    } else {
+      sub.textContent = '⚡ ELIGE UN SABOTAJE PARA LANZAR AL JUGADOR';
+      sub.className = 'sab-sub ready';
+    }
+  }
+  document.querySelectorAll('#sabGrid .sab-btn').forEach(btn => {
+    const k = btn.dataset.sab;
+    const isAct = sabState.busy && sabState.act === k;
+    btn.classList.toggle('is-active', isAct);
+    btn.disabled = locked && !isAct;
+  });
+}
+function applySabState(m) {
+  const nextOn = !!m.on;
+  if (nextOn && !sabState.on) releaseAll();
+  sabState = {
+    on: nextOn,
+    rem: typeof m.rem === 'number' ? Math.max(0, m.rem) : 5,
+    max: typeof m.max === 'number' ? Math.max(1, m.max) : 5,
+    busy: !!m.busy,
+    act: String(m.act || '')
+  };
+  sabLockUntil = 0;
+  renderSabDeck();
+  setLed();
+}
+document.querySelectorAll('#sabGrid .sab-btn').forEach(btn => {
+  btn.onclick = () => {
+    if (!sabState.on || sabState.busy || sabState.rem <= 0 || Date.now() < sabLockUntil) return;
+    const type = btn.dataset.sab;
+    sabLockUntil = Date.now() + 900;
+    sabSound();
+    if (vib && CAN_VIB) { try { navigator.vibrate([45, 25, 70]); } catch (e) {} }
+    sendMsg({ t: 'sab_trigger', type });
+    renderSabDeck();
+    setTimeout(() => { if (sabLockUntil && Date.now() >= sabLockUntil) renderSabDeck(); }, 950);
+  };
+});
+
+/* ================= Supabase Realtime Broadcast ================= */
+let ws, player = 0, wsOK = false, tries = 0, refSeq = 1;
+function setLed() {
+  const led = $('#led'), pl = $('#pl'), sLed = $('#sabLed'), sPl = $('#sabPl');
+  if (wsOK && player) {
+    if (led) led.className = 'led';
+    if (sLed) sLed.className = 'led';
+    if (pl) pl.textContent = camStream ? ('P' + player + ' · CAM EN VIVO') : (camErr && tvCamWanted ? ('P' + player + ' · SIN HTTPS') : ('P' + player + ' (' + ROOM + ')'));
+    if (sPl) sPl.textContent = 'P' + player + ' (' + ROOM + ') · SABOTEADOR' + (camStream ? ' · CAM' : '');
+  }
+  else if (wsOK) {
+    if (led) led.className = 'led warn';
+    if (sLed) sLed.className = 'led warn';
+    if (pl) pl.textContent = 'ESPERANDO TV…';
+    if (sPl) sPl.textContent = 'ESPERANDO TV…';
+  }
+  else {
+    if (led) led.className = 'led off';
+    if (sLed) sLed.className = 'led off';
+    const rTxt = tries ? 'RECONECTANDO…' : 'CONECTANDO…';
+    if (pl) pl.textContent = rTxt;
+    if (sPl) sPl.textContent = rTxt;
+  }
+}
+function sendMsg(o) {
+  if (!ROOM || !ws || ws.readyState !== 1 || !wsOK) return;
+  const pl = Object.assign({ cid: CID }, o);
+  ws.send(JSON.stringify({ topic: 'realtime:pad:' + ROOM, event: 'broadcast', payload: { type: 'broadcast', event: 'pad_event', payload: pl }, ref: String(refSeq++) }));
+}
+function handleIncoming(m) {
+  if (!m || !m.t) return;
+  if (m.cid && m.cid !== CID) return;
+  if (m.t === 'hello') {
+    player = m.player;
+    if (typeof m.cam === 'boolean') tvCamWanted = m.cam;
+    if (m.sys && m.sys !== THIS_SYS && !manualSkin) renderSkin(m.sys);
+    if (m.sab) applySabState(m.sab);
+    setLed(); syncCamera();
+  }
+  else if (m.t === 'sab') { applySabState(m); }
+  else if (m.t === 'cam') { tvCamWanted = !!m.on; if (!tvCamWanted) camErr = false; syncCamera(); setLed(); }
+  else if (m.t === 'rumble' && vib && CAN_VIB) { const ms = Number(m.ms) || 0; try { navigator.vibrate(ms <= 0 ? 0 : Math.max(35, Math.min(ms, 600))); } catch (e) {} }
+  else if (m.t === 'skin' && m.sys && m.sys !== THIS_SYS && !manualSkin) renderSkin(m.sys);
+  else if (m.t === 'bye') { player = 0; applySabState({ on: false }); stopCamera(); setLed(); }
+}
+function connect() {
+  if (!ROOM) return;
+  ws = new WebSocket('wss://' + SB_HOST + '/realtime/v1/websocket?apikey=' + encodeURIComponent(SB_KEY) + '&vsn=1.0.0');
+  ws.onopen = () => {
+    tries = 0;
+    ws.send(JSON.stringify({ topic: 'realtime:pad:' + ROOM, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false } } }, ref: '1' }));
+  };
+  ws.onmessage = e => {
+    let r; try { r = JSON.parse(e.data); } catch (x) { return; }
+    if (r.event === 'phx_reply' && r.topic === 'realtime:pad:' + ROOM && r.payload && r.payload.status === 'ok') {
+      wsOK = true; setLed(); sendMsg({ t: 'join', sys: THIS_SYS, manual: manualSkin });
+    } else if (r.event === 'broadcast' && r.payload && r.payload.event === 'pad_event') {
+      handleIncoming(r.payload.payload);
+    }
+  };
+  ws.onclose = () => { wsOK = false; player = 0; tries++; applySabState({ on: false }); stopCamera(); setLed(); setTimeout(connect, Math.min(tries * 800, 4000)); };
+}
+
+$('#gob').onclick = async () => { $('#go').style.display = 'none';
+  try { await (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); } catch (e) {}
+  try { await screen.orientation.lock('landscape'); } catch (e) {}
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {}
+  if (vib && CAN_VIB) { try { navigator.vibrate(18); } catch (e) {} }
+  wake(); syncCamera(); };
+
+$('#roomConnectBtn').onclick = () => {
+  const code = ($('#roomInput').value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (!code) return;
+  ROOM = code;
+  $('#roomModal').style.display = 'none';
+  const p = new URLSearchParams(location.search); p.set('room', ROOM); p.set('sys', THIS_SYS);
+  try { history.replaceState(null, '', '?' + p.toString()); } catch (e) {}
+  connect();
+};
+
+async function wake() { try { if (navigator.wakeLock && !document.hidden) lock = await navigator.wakeLock.request('screen'); } catch (e) {} }
+addEventListener('pagehide', () => { sendMsg({ t: 'leave' }); stopCamera(); });
+setInterval(() => {
+  if (ROOM && ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb_' + (refSeq++) }));
+  sendMsg({ t: 'ping' });
+}, 8000);
+
+renderSkin(THIS_SYS);
+if (ROOM) {
+  connect();
+} else {
+  $('#roomModal').style.display = 'grid';
+}
+</script>
+</body>
+</html>

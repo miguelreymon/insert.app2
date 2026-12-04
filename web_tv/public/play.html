@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Insert Coins · Jugando</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      color: #f3f6ff;
+      font-family: system-ui, -apple-system, Arial, sans-serif;
+      overflow: hidden;
+    }
+    .bar {
+      height: 48px;
+      padding: 0 12px;
+      background: #111522;
+      border-bottom: 1px solid #262e45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .title {
+      font-weight: 800;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .room-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: #1d253b;
+      color: #ffd166;
+      white-space: nowrap;
+    }
+    .pads-pill {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 99px;
+      background: #1a2134;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+    .pads-pill.on {
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+    .bar-actions { display: flex; gap: 6px; flex-shrink: 0; align-items: center; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-pad { background: #26314d; color: #fff; }
+    .btn-lite { background: #1e293b; color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .btn-exit { background: #dc2626; color: #fff; }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 48px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+    }
+    /* Cap framebuffer resolution to save Smart TV GPU/RAM while keeping crisp 4:3/16:10 fit */
+    #game {
+      width: min(100vw, 854px);
+      height: min(calc(100vh - 48px), 540px);
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #liteCanvas {
+      width: 100%;
+      height: 100%;
+      max-width: min(100vw, calc((100vh - 48px) * 1.3333));
+      max-height: calc(100vh - 48px);
+      object-fit: contain;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: #000;
+      display: block;
+    }
+    .lite-status {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(5, 8, 15, 0.92);
+      text-align: center;
+      padding: 24px;
+      z-index: 5;
+    }
+    .lite-status.show { display: flex; }
+    .lite-status h3 { margin: 0; font-size: 18px; color: #ffd166; }
+    .lite-status p { margin: 0; color: #cbd5e1; font-size: 14px; max-width: 460px; }
+    .sound-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      padding: 7px 14px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      z-index: 6;
+    }
+    .sound-hint.show { display: block; }
+    .err-box {
+      padding: 24px;
+      text-align: center;
+      max-width: 480px;
+    }
+    .err-box p { color: #cbd5e1; font-size: 14px; }
+    .qr-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+    .qr-card {
+      background: #141a2b;
+      border: 1px solid #2e3854;
+      border-radius: 18px;
+      padding: 20px;
+      width: min(360px, 100%);
+      text-align: center;
+    }
+    .qr-card h3 { margin: 0 0 8px; font-size: 18px; }
+    .qr-card p { margin: 0 0 12px; color: #9aa6c4; font-size: 13px; }
+    .qr-box {
+      width: 200px;
+      height: 200px;
+      margin: 0 auto 12px;
+      background: #fff;
+      padding: 8px;
+      border-radius: 10px;
+    }
+    .qr-box svg { width: 100%; height: 100%; display: block; }
+    .qr-url {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #303a56;
+      background: #0b0e17;
+      color: #fff;
+      font-size: 11px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="bar-left">
+      <span id="gameTitle" class="title">Cargando juego…</span>
+      <span id="roomBadge" class="room-pill">SALA: ------</span>
+      <span id="padStatusPill" class="pads-pill">📱 0 mandos</span>
+    </div>
+    <div class="bar-actions">
+      <button id="soundBtn" class="btn-pad" title="Activar o silenciar audio">🔊</button>
+      <button id="engineBtn" class="btn-lite" style="display:none"></button>
+      <button id="qrBtn" class="btn-pad">📱 Mando QR</button>
+      <button id="exitBtn" class="btn-exit">■ Salir</button>
+    </div>
+  </header>
+
+  <main class="stage-wrap">
+    <div id="game"></div>
+    <div id="liteStatus" class="lite-status">
+      <h3 id="liteStatusTitle">Iniciando juego…</h3>
+      <p id="liteStatusDesc">Preparando motor ligero para Smart TV…</p>
+      <div id="liteStatusActions" style="display:none;gap:10px;margin-top:6px">
+        <button id="liteFallbackBtn" class="btn-lite">Probar con RetroArch</button>
+        <button id="liteBackBtn" class="btn-exit">Volver al menú</button>
+      </div>
+    </div>
+    <button id="soundHint" class="sound-hint">🔊 Toca aquí o pulsa un botón del móvil para activar el sonido</button>
+  </main>
+
+  <div id="qrOverlay" class="qr-overlay">
+    <div class="qr-card">
+      <h3>Conectar mando móvil</h3>
+      <p id="qrSub">Escanea el QR con tu móvil (Sala ------)</p>
+      <div id="qrSvg" class="qr-box"></div>
+      <input id="qrUrlInput" class="qr-url" type="text" readonly>
+      <button id="closeQrBtn" class="btn-pad" style="width:100%">Cerrar</button>
+    </div>
+  </div>
+
+  <script src="/qr.js"></script>
+  <script>
+    'use strict';
+
+    // Force 1x pixel ratio to avoid 4K WebGL framebuffer OOM crashes on Smart TVs
+    try {
+      Object.defineProperty(window, 'devicePixelRatio', { get: function () { return 1; } });
+    } catch (_e) {}
+
+    var SUPABASE_WS = 'wss://jncqbrijyptefsgljwjx.supabase.co/realtime/v1/websocket?apikey=sb_publishable_sDt_KaaLFQwIRcGOTqjHiA_3WIxRQV3&vsn=1.0.0';
+
+    // RetroArch / EmulatorJS joypad button indices
+    var PAD_TO_EJS_BTN = {
+      B: 0, CROSS: 0,
+      Y: 1, SQUARE: 1,
+      SELECT: 2,
+      START: 3,
+      UP: 4,
+      DOWN: 5,
+      LEFT: 6,
+      RIGHT: 7,
+      A: 8, CIRCLE: 8,
+      X: 9, TRIANGLE: 9,
+      L: 10, L1: 10,
+      R: 11, R1: 11,
+      L2: 12,
+      R2: 13
+    };
+
+    var PAD_TO_EJS_KEY = {
+      UP: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
+      DOWN: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 },
+      LEFT: { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 },
+      RIGHT: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
+      B: { key: 'z', code: 'KeyZ', keyCode: 90 },
+      CROSS: { key: 'z', code: 'KeyZ', keyCode: 90 },
+      A: { key: 'x', code: 'KeyX', keyCode: 88 },
+      CIRCLE: { key: 'x', code: 'KeyX', keyCode: 88 },
+      Y: { key: 'a', code: 'KeyA', keyCode: 65 },
+      SQUARE: { key: 'a', code: 'KeyA', keyCode: 65 },
+      X: { key: 's', code: 'KeyS', keyCode: 83 },
+      TRIANGLE: { key: 's', code: 'KeyS', keyCode: 83 },
+      L: { key: 'q', code: 'KeyQ', keyCode: 81 },
+      L1: { key: 'q', code: 'KeyQ', keyCode: 81 },
+      R: { key: 'w', code: 'KeyW', keyCode: 87 },
+      R1: { key: 'w', code: 'KeyW', keyCode: 87 },
+      SELECT: { key: 'Shift', code: 'ShiftRight', keyCode: 16 },
+      START: { key: 'Enter', code: 'Enter', keyCode: 13 }
+    };
+
+    function getLaunchConfig() {
+      var qs = new URLSearchParams(location.search);
+      var stored = null;
+      try { stored = JSON.parse(sessionStorage.getItem('ic_play_cfg') || 'null'); } catch (_e) {}
+      return {
+        title: qs.get('title') || (stored && stored.title) || 'Insert Coins',
+        core: qs.get('core') || (stored && stored.core) || 'fceumm',
+        consoleKey: (qs.get('ck') || (stored && stored.consoleKey) || '').toLowerCase(),
+        romUrl: qs.get('rom') || (stored && stored.romUrl) || '',
+        padSys: qs.get('sys') || (stored && stored.padSys) || 'snes',
+        roomCode: (qs.get('room') || (stored && stored.roomCode) || 'PLAY01').toUpperCase(),
+        engine: (qs.get('engine') || '').toLowerCase()
+      };
+    }
+
+    var cfg = getLaunchConfig();
+    document.getElementById('gameTitle').textContent = cfg.title;
+    document.getElementById('roomBadge').textContent = 'SALA: ' + cfg.roomCode;
+
+    function goBack() {
+      location.href = '/';
+    }
+
+    document.getElementById('exitBtn').onclick = goBack;
+    document.getElementById('liteBackBtn').onclick = goBack;
+
+    var padUrl = location.origin + '/pad?room=' + encodeURIComponent(cfg.roomCode) + '&sys=' + encodeURIComponent(cfg.padSys);
+    document.getElementById('qrSub').textContent = 'Escanea el QR con tu móvil (Sala ' + cfg.roomCode + ')';
+    document.getElementById('qrUrlInput').value = padUrl;
+    if (window.InsertCoinsQR) {
+      document.getElementById('qrSvg').innerHTML = window.InsertCoinsQR.renderSvg(padUrl, { margin: 2 });
+    }
+    document.getElementById('qrBtn').onclick = function () {
+      document.getElementById('qrOverlay').style.display = 'grid';
+    };
+    document.getElementById('closeQrBtn').onclick = function () {
+      document.getElementById('qrOverlay').style.display = 'none';
+    };
+
+    // Detect engine mode: ultra-light TV engine for NES & GB/GBC by default
+    var isNes = (cfg.core === 'fceumm' || cfg.consoleKey === 'nes');
+    var isGb = (cfg.core === 'gambatte' || cfg.consoleKey === 'gbc' || cfg.consoleKey === 'gb');
+    var activeEngine = 'ejs';
+    if (cfg.engine !== 'ejs') {
+      if (isNes) activeEngine = 'jsnes';
+      else if (isGb) activeEngine = 'wasmboy';
+    }
+
+    var engineBtn = document.getElementById('engineBtn');
+    if (isNes || isGb) {
+      engineBtn.style.display = 'inline-block';
+      if (activeEngine === 'ejs') {
+        engineBtn.textContent = '⚡ Modo TV Ligero';
+        engineBtn.onclick = function () {
+          var q = new URLSearchParams(location.search);
+          q.delete('engine');
+          location.search = q.toString();
+        };
+      } else {
+        engineBtn.textContent = '🎛️ RetroArch';
+        engineBtn.onclick = function () {
+          var q = new URLSearchParams(location.search);
+          q.set('engine', 'ejs');
+          location.search = q.toString();
+        };
+      }
+    }
+
+    var soundMuted = false;
+    var soundBtn = document.getElementById('soundBtn');
+    var soundHint = document.getElementById('soundHint');
+    var inputSink = null; // { onButton(player, btn, down), unlockAudio() }
+
+    function syncSoundBtn() {
+      soundBtn.textContent = soundMuted ? '🔇' : '🔊';
+    }
+    soundBtn.onclick = function () {
+      soundMuted = !soundMuted;
+      syncSoundBtn();
+      if (inputSink && inputSink.unlockAudio) inputSink.unlockAudio();
+    };
+    soundHint.onclick = function () {
+      if (inputSink && inputSink.unlockAudio) inputSink.unlockAudio();
+    };
+
+    function setLiteStatus(title, desc, showActions) {
+      var box = document.getElementById('liteStatus');
+      document.getElementById('liteStatusTitle').textContent = title;
+      document.getElementById('liteStatusDesc').textContent = desc || '';
+      document.getElementById('liteStatusActions').style.display = showActions ? 'flex' : 'none';
+      box.classList.add('show');
+    }
+    function hideLiteStatus() {
+      document.getElementById('liteStatus').classList.remove('show');
+    }
+
+    document.getElementById('liteFallbackBtn').onclick = function () {
+      var q = new URLSearchParams(location.search);
+      q.set('engine', 'ejs');
+      location.search = q.toString();
+    };
+
+    // ==================== QR MOBILE PADS (Supabase Realtime + Local /ws) ====================
+    (function connectPads() {
+      var rtWs = null;
+      var localWs = null;
+      var ref = 1;
+      var rtConnected = false;
+      var players = new Map();
+      var hb = null;
+      var topic = 'realtime:pad:' + cfg.roomCode;
+      var axisDirState = new Map(); // cid -> { UP, DOWN, LEFT, RIGHT }
+
+      function updatePadStatusUI() {
+        var pill = document.getElementById('padStatusPill');
+        var list = [];
+        players.forEach(function (p) { list.push('P' + p.player); });
+        list.sort();
+        if (list.length > 0) {
+          pill.textContent = '📱 ' + list.join(' · ');
+          pill.className = 'pads-pill on';
+        } else {
+          pill.textContent = '📱 0 mandos';
+          pill.className = 'pads-pill';
+        }
+      }
+
+      function sendRt(payload) {
+        if (!rtWs || rtWs.readyState !== 1 || !rtConnected) return;
+        rtWs.send(JSON.stringify({
+          topic: topic,
+          event: 'broadcast',
+          payload: { type: 'broadcast', event: 'pad_event', payload: payload },
+          ref: String(ref++)
+        }));
+      }
+
+      function sendLocal(payload) {
+        if (!localWs || localWs.readyState !== 1) return;
+        localWs.send(JSON.stringify(payload));
+      }
+
+      function nextFree() {
+        var used = new Set();
+        players.forEach(function (p) { used.add(p.player); });
+        for (var i = 1; i <= 4; i++) if (!used.has(i)) return i;
+        return 0;
+      }
+
+      function dispatchEjsFallbackKey(btn, down) {
+        var map = PAD_TO_EJS_KEY[btn];
+        if (!map) return;
+        var ev = new KeyboardEvent(down ? 'keydown' : 'keyup', {
+          key: map.key,
+          code: map.code,
+          bubbles: true,
+          cancelable: true
+        });
+        try {
+          Object.defineProperty(ev, 'keyCode', { get: function () { return map.keyCode; } });
+          Object.defineProperty(ev, 'which', { get: function () { return map.keyCode; } });
+        } catch (_e) {}
+        (document.activeElement || document.body).dispatchEvent(ev);
+        window.dispatchEvent(ev);
+      }
+
+      function routeButton(playerNum, btn, down) {
+        if (inputSink && inputSink.unlockAudio) inputSink.unlockAudio();
+        if (inputSink && inputSink.onButton) {
+          inputSink.onButton(playerNum, btn, down);
+          return;
+        }
+        var gm = window.EJS_emulator && window.EJS_emulator.gameManager;
+        var idx = PAD_TO_EJS_BTN[btn];
+        if (gm && typeof gm.simulateInput === 'function' && idx !== undefined) {
+          try {
+            gm.simulateInput(Math.max(0, playerNum - 1), idx, down ? 1 : 0);
+            return;
+          } catch (_e) {}
+        }
+        if (playerNum === 1) {
+          dispatchEjsFallbackKey(btn, down);
+        }
+      }
+
+      function ensurePadRegistered(cid, sys, manual, source, preferredPlayer) {
+        if (!cid) return 0;
+        var ex = players.get(cid);
+        if (ex) return ex.player;
+        var pl = preferredPlayer || nextFree();
+        if (!pl) {
+          if (source === 'rt') sendRt({ t: 'bye', cid: cid });
+          return 0;
+        }
+        players.set(cid, { cid: cid, player: pl, source: source });
+        if (source === 'rt') {
+          sendRt({ t: 'hello', cid: cid, player: pl, sys: cfg.padSys, cam: false });
+        }
+        updatePadStatusUI();
+        return pl;
+      }
+
+      function handlePadMessage(m, source) {
+        if (!m || !m.t) return;
+        if (m.t === 'join' && m.cid) {
+          var ex = players.get(m.cid);
+          var pl = ex ? ex.player : nextFree();
+          if (!pl) {
+            if (source === 'rt') sendRt({ t: 'bye', cid: m.cid });
+            return;
+          }
+          players.set(m.cid, { cid: m.cid, player: pl, source: source });
+          if (source === 'rt') {
+            sendRt({ t: 'hello', cid: m.cid, player: pl, sys: cfg.padSys, cam: false });
+          }
+          updatePadStatusUI();
+        } else if (m.t === 'ping' && m.cid) {
+          ensurePadRegistered(m.cid, m.sys, m.manual, source);
+        } else if (m.t === 'leave' && m.cid) {
+          players.delete(m.cid);
+          axisDirState.delete(m.cid);
+          updatePadStatusUI();
+        } else if (m.t === 'menu') {
+          goBack();
+        } else if (m.t === 'btn' && m.b) {
+          var pNum = m.cid ? ensurePadRegistered(m.cid, null, false, source, m.player) : (m.player || 1);
+          if (pNum) routeButton(pNum, m.b, !!m.d);
+        } else if (m.t === 'axis' && m.s === 'L') {
+          var pNumAxis = m.cid ? ensurePadRegistered(m.cid, null, false, source, m.player) : (m.player || 1);
+          if (!pNumAxis) return;
+          var key = m.cid || ('p' + pNumAxis);
+          var prev = axisDirState.get(key) || { UP: false, DOWN: false, LEFT: false, RIGHT: false };
+          var next = {
+            UP: m.y < -0.45,
+            DOWN: m.y > 0.45,
+            LEFT: m.x < -0.45,
+            RIGHT: m.x > 0.45
+          };
+          ['UP', 'DOWN', 'LEFT', 'RIGHT'].forEach(function (dir) {
+            if (prev[dir] !== next[dir]) routeButton(pNumAxis, dir, next[dir]);
+          });
+          axisDirState.set(key, next);
+        } else if (m.t === 'players' && Array.isArray(m.players)) {
+          m.players.forEach(function (item) {
+            if (item && item.cid && !players.has(item.cid)) {
+              players.set(item.cid, { cid: item.cid, player: item.player, source: 'local' });
+            }
+          });
+          updatePadStatusUI();
+        }
+      }
+
+      function openRealtime() {
+        rtWs = new WebSocket(SUPABASE_WS);
+        rtWs.onopen = function () {
+          rtWs.send(JSON.stringify({
+            topic: topic,
+            event: 'phx_join',
+            payload: { config: { broadcast: { self: false, ack: false } } },
+            ref: String(ref++)
+          }));
+          hb = setInterval(function () {
+            if (rtWs && rtWs.readyState === 1) {
+              rtWs.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: 'hb_' + (ref++) }));
+            }
+          }, 20000);
+        };
+        rtWs.onmessage = function (e) {
+          var msg;
+          try { msg = JSON.parse(e.data); } catch (_err) { return; }
+          if (msg.event === 'phx_reply' && msg.topic === topic && msg.payload && msg.payload.status === 'ok') {
+            rtConnected = true;
+            sendRt({ t: 'tv_ping' });
+          } else if (msg.event === 'broadcast' && msg.payload && msg.payload.event === 'pad_event') {
+            handlePadMessage(msg.payload.payload, 'rt');
+          }
+        };
+        rtWs.onclose = function () {
+          rtConnected = false;
+          if (hb) clearInterval(hb);
+          setTimeout(openRealtime, 3000);
+        };
+      }
+
+      // Also hook into local Node /ws relay if running locally via server.js
+      function openLocalWsIfSelfHosted() {
+        if (location.hostname.endsWith('.vercel.app')) return;
+        try {
+          var wsUrl = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws';
+          localWs = new WebSocket(wsUrl);
+          localWs.onopen = function () {
+            sendLocal({ t: 'tv_join', room: cfg.roomCode, sys: cfg.padSys });
+          };
+          localWs.onmessage = function (e) {
+            try { handlePadMessage(JSON.parse(e.data), 'local'); } catch (_err) {}
+          };
+          localWs.onerror = function () { try { localWs.close(); } catch (_e) {} };
+        } catch (_e) {}
+      }
+
+      openRealtime();
+      openLocalWsIfSelfHosted();
+    })();
+
+    // ==================== ROM FETCH + ZIP EXTRACTOR ====================
+    function loadScript(urls) {
+      return new Promise(function (resolve, reject) {
+        var idx = 0;
+        function tryNext() {
+          if (idx >= urls.length) {
+            reject(new Error('No se pudo descargar el motor del juego.'));
+            return;
+          }
+          var s = document.createElement('script');
+          s.src = urls[idx++];
+          s.async = true;
+          s.onload = function () { resolve(); };
+          s.onerror = function () { s.remove(); tryNext(); };
+          document.head.appendChild(s);
+        }
+        tryNext();
+      });
+    }
+
+    async function inflateRawBytes(u8) {
+      if (typeof DecompressionStream !== 'function') {
+        throw new Error('Este navegador no puede descomprimir ZIP en memoria.');
+      }
+      var ds = new DecompressionStream('deflate-raw');
+      var writer = ds.writable.getWriter();
+      writer.write(u8);
+      writer.close();
+      var resp = new Response(ds.readable);
+      var ab = await resp.arrayBuffer();
+      return new Uint8Array(ab);
+    }
+
+    async function extractRomFromZipBuffer(ab, preferredExts) {
+      var u8 = new Uint8Array(ab);
+      var view = new DataView(ab);
+      // Find End of Central Directory (0x06054b50)
+      var minPos = Math.max(0, u8.length - 65557);
+      var eocd = -1;
+      for (var i = u8.length - 22; i >= minPos; i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocd = i;
+          break;
+        }
+      }
+      if (eocd === -1) throw new Error('Archivo ZIP inválido o truncado.');
+
+      var count = view.getUint16(eocd + 10, true);
+      var pos = view.getUint32(eocd + 16, true);
+      var entries = [];
+      var dec = new TextDecoder('utf-8');
+
+      for (var n = 0; n < count && pos + 46 <= u8.length; n++) {
+        if (view.getUint32(pos, true) !== 0x02014b50) break;
+        var method = view.getUint16(pos + 10, true);
+        var compSize = view.getUint32(pos + 20, true);
+        var uncompSize = view.getUint32(pos + 24, true);
+        var nameLen = view.getUint16(pos + 28, true);
+        var extraLen = view.getUint16(pos + 30, true);
+        var commentLen = view.getUint16(pos + 32, true);
+        var localOffset = view.getUint32(pos + 42, true);
+        var name = dec.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+        var low = name.toLowerCase();
+        var score = 0;
+        if (!low.endsWith('/')) {
+          preferredExts.forEach(function (ext, idx) {
+            if (low.endsWith(ext)) score += 100 - idx * 5;
+          });
+          if (/\.(txt|nfo|diz|png|jpg|jpeg|xml)$/i.test(low)) score -= 200;
+          entries.push({ name: name, method: method, compSize: compSize, uncompSize: uncompSize, localOffset: localOffset, score: score });
+        }
+        pos += 46 + nameLen + extraLen + commentLen;
+      }
+
+      if (!entries.length) throw new Error('El ZIP no contiene archivos.');
+      entries.sort(function (a, b) { return (b.score - a.score) || (b.uncompSize - a.uncompSize); });
+      var best = entries[0];
+      var lh = best.localOffset;
+      if (lh + 30 > u8.length || view.getUint32(lh, true) !== 0x04034b50) {
+        throw new Error('Cabecera ZIP inválida.');
+      }
+      var lNameLen = view.getUint16(lh + 26, true);
+      var lExtraLen = view.getUint16(lh + 28, true);
+      var start = lh + 30 + lNameLen + lExtraLen;
+      var payload = u8.subarray(start, start + best.compSize);
+
+      if (best.method === 0) return payload;
+      if (best.method === 8) return await inflateRawBytes(payload);
+      throw new Error('Método de compresión ZIP no compatible (' + best.method + ').');
+    }
+
+    async function fetchRawRomBytes(romUrl, preferredExts) {
+      async function tryFetch(url) {
+        var r = await fetch(url);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        var ab = await r.arrayBuffer();
+        if (ab.byteLength < 64) throw new Error('ROM vacía');
+        return ab;
+      }
+
+      var ab;
+      try {
+        ab = await tryFetch(romUrl);
+      } catch (err) {
+        if (!romUrl.startsWith('/api/rom')) {
+          var proxy = '/api/rom?url=' + encodeURIComponent(romUrl) + '&system=' + encodeURIComponent(cfg.consoleKey || 'nes');
+          ab = await tryFetch(proxy);
+        } else {
+          throw err;
+        }
+      }
+
+      var head = new Uint8Array(ab, 0, Math.min(8, ab.byteLength));
+      if (head[0] === 0x37 && head[1] === 0x7A && head[2] === 0xBC && head[3] === 0xAF) {
+        throw new Error('La ROM está en .7z. Súbela en .zip o sin comprimir para usarla en navegador.');
+      }
+      if (head[0] === 0x50 && head[1] === 0x4B && head[2] === 0x03 && head[3] === 0x04) {
+        return await extractRomFromZipBuffer(ab, preferredExts);
+      }
+      return new Uint8Array(ab);
+    }
+
+    function uint8ToBinaryString(u8) {
+      var chunks = [];
+      for (var i = 0; i < u8.length; i += 8192) {
+        chunks.push(String.fromCharCode.apply(null, u8.subarray(i, i + 8192)));
+      }
+      return chunks.join('');
+    }
+
+    // ==================== LIGHTWEIGHT NES ENGINE (JSNES) ====================
+    async function startJsnes() {
+      setLiteStatus('Cargando Nintendo NES…', 'Descargando ROM y motor ligero (sin WebGL pesado)…', false);
+
+      await loadScript([
+        'https://cdn.jsdelivr.net/npm/jsnes@1.2.1/dist/jsnes.min.js',
+        'https://unpkg.com/jsnes@1.2.1/dist/jsnes.min.js'
+      ]);
+
+      var romBytes = await fetchRawRomBytes(cfg.romUrl, ['.nes', '.fds']);
+      if (romBytes[0] !== 0x4E || romBytes[1] !== 0x45 || romBytes[2] !== 0x53) {
+        throw new Error('El archivo descargado no parece una ROM válida de NES.');
+      }
+
+      var stage = document.getElementById('game');
+      stage.innerHTML = '';
+      var canvas = document.createElement('canvas');
+      canvas.id = 'liteCanvas';
+      canvas.width = 256;
+      canvas.height = 240;
+      stage.appendChild(canvas);
+
+      var ctx = canvas.getContext('2d', { alpha: false });
+      var imgData = ctx.createImageData(256, 240);
+      var buf = new ArrayBuffer(imgData.data.length);
+      var buf8 = new Uint8ClampedArray(buf);
+      var buf32 = new Uint32Array(buf);
+
+      // Ring buffer for WebAudio (~8192 stereo samples)
+      var RING_SIZE = 8192;
+      var audioL = new Float32Array(RING_SIZE);
+      var audioR = new Float32Array(RING_SIZE);
+      var writeIdx = 0;
+      var readIdx = 0;
+      var audioCtx = null;
+      var audioStarted = false;
+
+      function setupAudio() {
+        if (audioStarted) return;
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          audioCtx = new AudioCtx();
+          var proc = audioCtx.createScriptProcessor(1024, 0, 2);
+          proc.onaudioprocess = function (e) {
+            var outL = e.outputBuffer.getChannelData(0);
+            var outR = e.outputBuffer.getChannelData(1);
+            var len = outL.length;
+            if (soundMuted || audioCtx.state !== 'running') {
+              outL.fill(0);
+              outR.fill(0);
+              readIdx = writeIdx;
+              return;
+            }
+            for (var i = 0; i < len; i++) {
+              if (readIdx !== writeIdx) {
+                outL[i] = audioL[readIdx];
+                outR[i] = audioR[readIdx];
+                readIdx = (readIdx + 1) & (RING_SIZE - 1);
+              } else {
+                outL[i] = 0;
+                outR[i] = 0;
+              }
+            }
+          };
+          proc.connect(audioCtx.destination);
+          audioStarted = true;
+          if (audioCtx.state === 'suspended') {
+            soundHint.classList.add('show');
+          }
+        } catch (_e) {}
+      }
+
+      function unlockAudio() {
+        setupAudio();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().then(function () {
+            soundHint.classList.remove('show');
+          }).catch(function () {});
+        } else if (audioCtx && audioCtx.state === 'running') {
+          soundHint.classList.remove('show');
+        }
+      }
+
+      setupAudio();
+      var nes = new window.jsnes.NES({
+        sampleRate: audioCtx ? audioCtx.sampleRate : 44100,
+        onFrame: function (fb) {
+          for (var i = 0; i < 61440; i++) {
+            buf32[i] = 0xFF000000 | fb[i];
+          }
+          imgData.data.set(buf8);
+          ctx.putImageData(imgData, 0, 0);
+        },
+        onAudioSample: function (l, r) {
+          if (soundMuted || !audioCtx || audioCtx.state !== 'running') return;
+          var next = (writeIdx + 1) & (RING_SIZE - 1);
+          if (next !== readIdx) {
+            audioL[writeIdx] = l;
+            audioR[writeIdx] = r;
+            writeIdx = next;
+          }
+        }
+      });
+
+      nes.loadROM(uint8ToBinaryString(romBytes));
+
+      var CTRL = window.jsnes.Controller;
+      var BTN_MAP = {
+        A: CTRL.BUTTON_A, CIRCLE: CTRL.BUTTON_A,
+        B: CTRL.BUTTON_B, CROSS: CTRL.BUTTON_B,
+        SELECT: CTRL.BUTTON_SELECT,
+        START: CTRL.BUTTON_START,
+        UP: CTRL.BUTTON_UP,
+        DOWN: CTRL.BUTTON_DOWN,
+        LEFT: CTRL.BUTTON_LEFT,
+        RIGHT: CTRL.BUTTON_RIGHT
+      };
+
+      inputSink = {
+        unlockAudio: unlockAudio,
+        onButton: function (playerNum, btn, down) {
+          var mapped = BTN_MAP[btn];
+          if (mapped === undefined) return;
+          var p = (playerNum === 2) ? 2 : 1;
+          if (down) nes.buttonDown(p, mapped);
+          else nes.buttonUp(p, mapped);
+        }
+      };
+
+      var KEY_MAP = {
+        ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT',
+        z: 'B', Z: 'B', x: 'A', X: 'A',
+        Shift: 'SELECT', Enter: 'START'
+      };
+      window.addEventListener('keydown', function (e) {
+        var b = KEY_MAP[e.key];
+        if (b) { e.preventDefault(); unlockAudio(); inputSink.onButton(1, b, true); }
+      });
+      window.addEventListener('keyup', function (e) {
+        var b = KEY_MAP[e.key];
+        if (b) { e.preventDefault(); inputSink.onButton(1, b, false); }
+      });
+
+      hideLiteStatus();
+      var last = performance.now();
+      var acc = 0;
+      var STEP = 1000 / 60.0988;
+      function loop(now) {
+        acc += Math.min(40, now - last);
+        last = now;
+        var frames = 0;
+        while (acc >= STEP && frames < 2) {
+          nes.frame();
+          acc -= STEP;
+          frames++;
+        }
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    // ==================== LIGHTWEIGHT GB / GBC ENGINE (WASMBOY) ====================
+    async function startWasmBoy() {
+      setLiteStatus('Cargando Game Boy…', 'Descargando ROM y motor ligero (bajo consumo de RAM)…', false);
+
+      await loadScript([
+        'https://cdn.jsdelivr.net/npm/wasmboy@0.9.3/dist/wasmboy.wasm.iife.js',
+        'https://unpkg.com/wasmboy@0.9.3/dist/wasmboy.wasm.iife.js'
+      ]);
+
+      var romBytes = await fetchRawRomBytes(cfg.romUrl, ['.gbc', '.gb']);
+      var stage = document.getElementById('game');
+      stage.innerHTML = '';
+      var canvas = document.createElement('canvas');
+      canvas.id = 'liteCanvas';
+      stage.appendChild(canvas);
+
+      var WB = window.WasmBoy && (window.WasmBoy.WasmBoy || window.WasmBoy);
+      if (!WB || typeof WB.config !== 'function') {
+        throw new Error('WasmBoy no se inicializó correctamente.');
+      }
+
+      await WB.config({
+        headless: false,
+        useGbcWhenOptional: true,
+        isAudioEnabled: !soundMuted,
+        gameboyFPSCap: 60
+      }, canvas);
+
+      await WB.loadROM(romBytes.buffer.slice(romBytes.byteOffset, romBytes.byteOffset + romBytes.byteLength));
+      if (typeof WB.disableDefaultJoypad === 'function') {
+        WB.disableDefaultJoypad();
+      }
+      await WB.play();
+
+      var joy = { up: false, down: false, left: false, right: false, a: false, b: false, start: false, select: false };
+      var BTN_TO_WB = {
+        UP: 'up', DOWN: 'down', LEFT: 'left', RIGHT: 'right',
+        A: 'a', CIRCLE: 'a',
+        B: 'b', CROSS: 'b',
+        START: 'start', SELECT: 'select'
+      };
+
+      inputSink = {
+        unlockAudio: function () {
+          if (WB && typeof WB.setSoundEnabled === 'function') {
+            try { WB.setSoundEnabled(!soundMuted); } catch (_e) {}
+          }
+        },
+        onButton: function (playerNum, btn, down) {
+          if (playerNum !== 1) return;
+          var key = BTN_TO_WB[btn];
+          if (!key) return;
+          joy[key] = !!down;
+          WB.setJoypadState(joy);
+        }
+      };
+
+      var KEY_MAP = {
+        ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT',
+        z: 'B', Z: 'B', x: 'A', X: 'A',
+        Shift: 'SELECT', Enter: 'START'
+      };
+      window.addEventListener('keydown', function (e) {
+        var b = KEY_MAP[e.key];
+        if (b) { e.preventDefault(); inputSink.onButton(1, b, true); }
+      });
+      window.addEventListener('keyup', function (e) {
+        var b = KEY_MAP[e.key];
+        if (b) { e.preventDefault(); inputSink.onButton(1, b, false); }
+      });
+
+      hideLiteStatus();
+    }
+
+    // ==================== EMULATORJS (SNES / GBA / MD / NGP / FALLBACK) ====================
+    function startEmulatorJs() {
+      hideLiteStatus();
+      window.EJS_player = '#game';
+      window.EJS_core = cfg.core;
+      window.EJS_gameName = cfg.title;
+      window.EJS_color = '#FFB300';
+      window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+      window.EJS_gameUrl = cfg.romUrl;
+      window.EJS_startOnLoaded = true;
+      window.EJS_language = 'es-ES';
+      window.EJS_threads = false;
+      window.EJS_defaultOptions = { shader: 'disabled' };
+
+      var s = document.createElement('script');
+      s.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+      document.body.appendChild(s);
+    }
+
+    // ==================== BOOTSTRAP ====================
+    if (!cfg.romUrl) {
+      document.getElementById('game').innerHTML = '<div class="err-box"><h3>No hay ROM seleccionada</h3><p>Vuelve al menú para elegir un juego.</p></div>';
+    } else if (activeEngine === 'jsnes') {
+      startJsnes().catch(function (err) {
+        console.warn('JSNES fallback:', err);
+        setLiteStatus(
+          'No se pudo iniciar en Modo Ligero',
+          (err && err.message ? err.message + '. ' : '') + 'Puedes probar a abrirlo con RetroArch o volver al catálogo.',
+          true
+        );
+      });
+    } else if (activeEngine === 'wasmboy') {
+      startWasmBoy().catch(function (err) {
+        console.warn('WasmBoy fallback:', err);
+        setLiteStatus(
+          'No se pudo iniciar en Modo Ligero',
+          (err && err.message ? err.message + '. ' : '') + 'Puedes probar a abrirlo con RetroArch o volver al catálogo.',
+          true
+        );
+      });
+    } else {
+      startEmulatorJs();
+    }
+  </script>
+</body>
+</html>
